@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#8ec8f0">
+  <title>Eläinpiha</title>
+  <link rel="icon" href="assets/img/cow.png">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="scene" id="scene">
+    <img class="meadow meadow-landscape" src="assets/img/meadow.jpg" alt="">
+    <img class="meadow meadow-portrait" src="assets/img/meadow-portrait.jpg" alt="">
+
+    <header class="topbar">
+      <h1>Eläinpiha</h1>
+      <p class="hint" id="hint">Tökkää eläintä!</p>
+      <div class="controls">
+        <button type="button" class="ctrl" id="soundBtn" aria-pressed="true" aria-label="Äänet päällä">Äänet päällä</button>
+        <button type="button" class="ctrl" id="fullBtn" aria-label="Koko näyttö">Koko näyttö</button>
+      </div>
+    </header>
+
+    <main class="yard" id="yard" aria-label="Eläimet"></main>
+
+    <p class="parent-note"><a href="credits.html">Äänien lähteet</a></p>
+  </div>
+  <script src="js/sprites.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
