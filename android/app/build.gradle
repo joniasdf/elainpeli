@@ -1,0 +1,81 @@
+plugins {
+    id "com.android.application"
+}
+
+def gameRoot = rootProject.projectDir.parentFile
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+android {
+    namespace "fi.rapanen.elainpiha"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "fi.rapanen.elainpiha"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties["storeFile"])
+                storePassword keystoreProperties["storePassword"]
+                keyAlias keystoreProperties["keyAlias"]
+                keyPassword keystoreProperties["keyPassword"]
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging false
+        }
+    }
+}
+
+tasks.register("copyGameAssets", Copy) {
+    description = "Copy the static web game into the Android assets so the APK works offline."
+    from(gameRoot) {
+        include "index.html"
+        include "credits.html"
+        include "css/**"
+        include "js/**"
+        include "assets/**"
+    }
+    into layout.projectDirectory.dir("src/main/assets/www")
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyGameAssets")
+}
+
+tasks.register("copyReleaseApk", Copy) {
+    dependsOn("assembleRelease")
+    from layout.buildDirectory.file("outputs/apk/release/app-release.apk")
+    into rootProject.layout.projectDirectory.dir("dist")
+    rename { "Elainpiha.apk" }
+}

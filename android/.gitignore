@@ -1,0 +1,12 @@
+.gradle/
+build/
+app/build/
+app/src/main/assets/www/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.apk.idsig
+captures/
+.idea/
+*.iml

@@ -41,7 +41,10 @@ html, body {
 
 .meadow {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -110,19 +113,33 @@ html, body {
 
 .yard {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .animal {
   position: absolute;
-  width: var(--size);
-  height: var(--size);
+  width: var(--size, 120px);
+  height: var(--size, 120px);
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: grab;
   touch-action: none;
   transform: translate(-50%, -50%);
+}
+
+.animal.is-dragging {
+  cursor: grabbing;
+  z-index: 4;
+}
+
+.animal.is-dragging .idle-bob {
+  animation: none;
 }
 
 .animal .shadow {
@@ -140,7 +157,10 @@ html, body {
 .animal img,
 .animal canvas {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -154,7 +174,10 @@ html, body {
 
 .animal .idle-bob {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   animation: breathe 2.8s ease-in-out infinite;
   animation-delay: var(--delay, 0s);
 }
