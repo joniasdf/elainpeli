@@ -24,6 +24,8 @@
   var audioUnlocked = false;
   var currentAudio = null;
   var players = {};
+  var drag = null;
+  var DRAG_THRESHOLD = 12;
 
   try {
     var saved = localStorage.getItem("elainpiha-sound");
@@ -64,13 +66,60 @@
     if (playPromise && playPromise.catch) playPromise.catch(function () {});
   }
 
-  function layout() {
-    var portrait = window.innerHeight >= window.innerWidth;
+  function playArea() {
     var width = window.innerWidth;
     var height = window.innerHeight;
     var topbar = document.querySelector(".topbar");
+    var note = document.querySelector(".parent-note");
     var topLimit = (topbar ? topbar.getBoundingClientRect().bottom : 64) + 8;
     var bottomLimit = height - 10;
+    if (note) {
+      var noteTop = note.getBoundingClientRect().top;
+      if (noteTop > 0) bottomLimit = Math.min(bottomLimit, noteTop - 4);
+    }
+    return {
+      width: width,
+      height: height,
+      topLimit: topLimit,
+      bottomLimit: bottomLimit,
+      leftLimit: 6,
+      rightLimit: width - 6
+    };
+  }
+
+  function clampToPlayArea(x, y, size) {
+    var area = playArea();
+    var half = size / 2;
+    var minX = area.leftLimit + half;
+    var maxX = area.rightLimit - half;
+    var minY = area.topLimit + half;
+    var maxY = area.bottomLimit - half;
+    if (maxX < minX) x = area.width / 2;
+    else x = Math.min(maxX, Math.max(minX, x));
+    if (maxY < minY) y = (area.topLimit + area.bottomLimit) / 2;
+    else y = Math.min(maxY, Math.max(minY, y));
+    return { x: x, y: y };
+  }
+
+  function applyPosition(player, x, y, size) {
+    var area = playArea();
+    var spot = clampToPlayArea(x, y, size);
+    player.x = spot.x;
+    player.y = spot.y;
+    player.nx = area.width ? spot.x / area.width : 0.5;
+    player.ny = area.height ? spot.y / area.height : 0.5;
+    player.el.style.left = spot.x + "px";
+    player.el.style.top = spot.y + "px";
+    player.el.style.setProperty("--size", Math.round(size) + "px");
+  }
+
+  function layout() {
+    var width = window.innerWidth;
+    var height = window.innerHeight;
+    if (width < 40 || height < 40) return false;
+
+    var portrait = height >= width;
+    var area = playArea();
     var preferred = portrait
       ? Math.min(width * 0.30, height * 0.18, 190)
       : Math.min(width * 0.15, height * 0.34, 200);
@@ -81,7 +130,7 @@
       var pos = portrait ? animal.port : animal.land;
       var half = currentSize / 2;
       var x = Math.min(width - half - 6, Math.max(half + 6, pos[0] / 100 * width));
-      var y = Math.min(bottomLimit - half, Math.max(topLimit + half, pos[1] / 100 * height));
+      var y = Math.min(area.bottomLimit - half, Math.max(area.topLimit + half, pos[1] / 100 * height));
       return { x: x, y: y, half: half };
     }
 
@@ -89,7 +138,7 @@
       var spots = ANIMALS.map(function (animal) { return place(animal, currentSize); });
       for (var i = 0; i < spots.length; i++) {
         var a = spots[i];
-        if (a.y - a.half < topLimit - 1 || a.y + a.half > bottomLimit + 1) return false;
+        if (a.y - a.half < area.topLimit - 1 || a.y + a.half > area.bottomLimit + 1) return false;
         if (a.x - a.half < 2 || a.x + a.half > width - 2) return false;
         for (var j = i + 1; j < spots.length; j++) {
           var b = spots[j];
@@ -104,13 +153,21 @@
     while (size > 72 && !fits(size)) size -= 2;
 
     ANIMALS.forEach(function (animal) {
-      var el = players[animal.id] && players[animal.id].el;
-      if (!el) return;
-      var spot = place(animal, size);
-      el.style.left = spot.x + "px";
-      el.style.top = spot.y + "px";
-      el.style.setProperty("--size", Math.round(size) + "px");
+      var player = players[animal.id];
+      if (!player) return;
+      if (player.moved) {
+        applyPosition(player, player.nx * width, player.ny * height, size);
+      } else {
+        var spot = place(animal, size);
+        applyPosition(player, spot.x, spot.y, size);
+      }
+      player.size = size;
     });
+    return true;
+  }
+
+  function layoutWhenReady() {
+    if (!layout()) requestAnimationFrame(layoutWhenReady);
   }
 
   function drawFrame(player, frame) {
@@ -230,21 +287,67 @@
       sheet: new Image(),
       sheetReady: false,
       playing: false,
-      raf: 0
+      raf: 0,
+      moved: false,
+      x: 0,
+      y: 0,
+      nx: 0.5,
+      ny: 0.5,
+      size: 120
     };
     player.sheet.onload = function () { player.sheetReady = true; };
     player.sheet.src = "assets/anim/" + animal.id + ".webp";
     players[animal.id] = player;
 
     btn.addEventListener("pointerdown", function (event) {
+      if (event.button != null && event.button !== 0) return;
       event.preventDefault();
-      onAnimal(animal);
+      unlockAudio();
+      try { btn.setPointerCapture(event.pointerId); } catch (err) {}
+      drag = {
+        animal: animal,
+        player: player,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        originX: player.x,
+        originY: player.y,
+        dragging: false
+      };
     });
+  }
+
+  function onPointerMove(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    var dx = event.clientX - drag.startX;
+    var dy = event.clientY - drag.startY;
+    if (!drag.dragging) {
+      if ((dx * dx + dy * dy) < DRAG_THRESHOLD * DRAG_THRESHOLD) return;
+      drag.dragging = true;
+      drag.player.moved = true;
+      drag.player.el.classList.add("is-dragging");
+    }
+    applyPosition(drag.player, drag.originX + dx, drag.originY + dy, drag.player.size || 120);
+  }
+
+  function onPointerUp(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    var current = drag;
+    current.player.el.classList.remove("is-dragging");
+    drag = null;
+    if (!current.dragging) onAnimal(current.animal);
+  }
+
+  function onPointerCancel(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    drag.player.el.classList.remove("is-dragging");
+    drag = null;
   }
 
   ANIMALS.forEach(addAnimal);
   setSoundButton();
-  layout();
+  layoutWhenReady();
 
   soundBtn.addEventListener("click", function () {
     unlockAudio();
@@ -269,12 +372,19 @@
     else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
   });
 
-  window.addEventListener("resize", layout);
-  window.addEventListener("orientationchange", layout);
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerCancel);
+  window.addEventListener("resize", layoutWhenReady);
+  window.addEventListener("orientationchange", layoutWhenReady);
+  window.addEventListener("load", layoutWhenReady);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", layoutWhenReady);
+  }
 
   document.addEventListener("gesturestart", function (event) { event.preventDefault(); });
   document.addEventListener("dblclick", function (event) { event.preventDefault(); });
   document.addEventListener("touchmove", function (event) {
-    if (event.touches.length > 1) event.preventDefault();
+    if (drag || event.touches.length > 1) event.preventDefault();
   }, { passive: false });
 })();

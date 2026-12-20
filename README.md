@@ -1,6 +1,6 @@
 # Eläinpiha
 
-Selainpeli pienille lapsille. Eläintä tökkäämällä se liikkuu ja pitää oman äänensä. Pelissä ei ole pisteitä, ajastinta eikä tavoitetta.
+Selainpeli pienille lapsille. Eläintä tökkäämällä se liikkuu ja pitää oman äänensä. Eläintä voi myös siirtää sormella tai hiirellä. Pelissä ei ole pisteitä, ajastinta eikä tavoitetta.
 
 ## Julkaisu
 
@@ -26,3 +26,8 @@ Peli soittaa vain tiedostoja `assets/audio/*.mp3`. Se ei soita videota eikä vid
 - `assets/anim/` läpinäkyvät animaatioarkit
 - `assets/audio/` eläinten äänet
 - `assets/fonts/Fredoka.woff2`
+- `android/` offline-Android-sovellus. GitHub Pages tarjoilee edelleen juuren `index.html`-tiedostoa.
+
+## Android
+
+Kansion `android/` ohjeilla voi rakentaa allekirjoitetun `Elainpiha.apk`-tiedoston. Sovellus sisältää koko pelin, toimii ilman verkkoa eikä pyydä `INTERNET`-lupaa.
