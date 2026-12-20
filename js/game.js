@@ -218,29 +218,12 @@
     player.raf = requestAnimationFrame(tick);
   }
 
-  function showBubble(player, animal) {
-    var bubble = player.bubble;
-    bubble.textContent = animal.name + "  " + animal.call;
-    bubble.style.left = "50%";
-    bubble.classList.remove("show");
-    void bubble.offsetWidth;
-    var rect = player.el.getBoundingClientRect();
-    var width = bubble.offsetWidth;
-    var center = rect.left + rect.width / 2;
-    var minCenter = width / 2 + 8;
-    var maxCenter = window.innerWidth - width / 2 - 8;
-    var clamped = Math.min(maxCenter, Math.max(minCenter, center));
-    bubble.style.left = (clamped - rect.left) + "px";
-    bubble.classList.add("show");
-  }
-
   function onAnimal(animal) {
     unlockAudio();
     var player = players[animal.id];
     if (!player) return;
     playSound(animal.id);
     playAnim(player);
-    showBubble(player, animal);
   }
 
   function addAnimal(animal, index) {
@@ -268,21 +251,16 @@
     canvas.width = spec.size;
     canvas.height = spec.size;
 
-    var bubble = document.createElement("span");
-    bubble.className = "bubble";
-
     bob.appendChild(shadow);
     bob.appendChild(img);
     bob.appendChild(canvas);
     btn.appendChild(bob);
-    btn.appendChild(bubble);
     yard.appendChild(btn);
 
     var player = {
       el: btn,
       canvas: canvas,
       ctx: canvas.getContext("2d"),
-      bubble: bubble,
       spec: spec,
       sheet: new Image(),
       sheetReady: false,

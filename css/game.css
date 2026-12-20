@@ -184,27 +184,6 @@ html, body {
 
 .animal.is-playing .idle-bob { animation: none; }
 
-.bubble {
-  position: absolute;
-  left: 50%;
-  bottom: 92%;
-  transform: translateX(-50%) scale(0.6);
-  padding: 4px 10px 5px;
-  border-radius: 16px;
-  background: #fffdf8;
-  color: #4a3b28;
-  font-size: clamp(14px, 2.8vw, 20px);
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(60, 50, 30, 0.18);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.bubble.show {
-  animation: pop 1.5s ease forwards;
-}
-
 .parent-note {
   position: absolute;
   z-index: 5;
@@ -225,13 +204,6 @@ html, body {
 @keyframes breathe {
   0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-3px) scale(1.025); }
-}
-
-@keyframes pop {
-  0% { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.6); }
-  18% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.05); }
-  75% { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(1); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.96); }
 }
 
 @media (orientation: portrait) {
