@@ -52,7 +52,7 @@ The pig file used in the game is the CC0 Freesound preview of awr1001's recordin
 | --- | --- | --- | --- | --- | --- |
 | Lion | lion roar | Lion.wav | GJ55GB | https://freesound.org/people/GJ55GB/sounds/488348/ | CC0 |
 | Elephant | elephant trumpet | Mastodon trumpet | vintprox | https://freesound.org/people/vintprox/sounds/854137/ | CC0 |
-| Monkey | monkey chatter | G12-21-Monkey Chattering.wav | craigsmith | https://freesound.org/people/craigsmith/sounds/437953/ | CC0 |
+| Monkey | monkey chatter | S27-29a Chimpanzee-Noisy Before Demo.wav | craigsmith | https://freesound.org/people/craigsmith/sounds/678059/ | CC0 |
 | Parrot | parrot squawk | Cockatiel parakeet #11 (sound 2779) | BigSoundBank contributor | https://bigsoundbank.com/cockatiel-parakeet-11-s2779.html | CC0 |
 | Zebra | zebra bray | Zebras - Grant's Zebra Braying | TheKingOfGeeks360 | https://freesound.org/people/TheKingOfGeeks360/sounds/850661/ | CC0 |
 | Hippo | hippo grunt | hippos.mp3 | toadie | https://freesound.org/people/toadie/sounds/194870/ | CC0 |

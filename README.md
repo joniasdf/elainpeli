@@ -2,7 +2,7 @@
 
 A calm browser game for toddlers. Tap a character to hear its sound and see it move. Drag characters with a finger or mouse. There is no score, timer, or goal.
 
-Taptitaptap 1.1.1 adds five extra worlds beside the farm: Vehicles, Construction, Exotic Animals, Dinosaurs, and Cute Animals. Picture buttons switch worlds. A reset button puts everyone back.
+Taptitaptap 1.1.2 adds five extra worlds beside the farm: Vehicles, Construction, Exotic Animals, Dinosaurs, and Cute Animals. Picture buttons switch worlds. A reset button puts everyone back.
 
 ## Play
 
