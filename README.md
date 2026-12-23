@@ -2,14 +2,14 @@
 
 A calm browser game for toddlers. Tap a character to hear its sound and see it move. Drag characters with a finger or mouse. There is no score, timer, or goal.
 
-Taptitaptap 1.1.0 adds five extra worlds beside the farm: Vehicles, Construction, Exotic Animals, Dinosaurs, and Cute Animals. Picture buttons switch worlds. A reset button puts everyone back.
+Taptitaptap 1.1.1 adds five extra worlds beside the farm: Vehicles, Construction, Exotic Animals, Dinosaurs, and Cute Animals. Picture buttons switch worlds. A reset button puts everyone back.
 
 ## Play
 
 - Tap a character to play its sound and animation.
 - Drag a character to move it.
 - In Vehicles, bumping two vehicles makes a cartoon crash and a little fire. Drag the fire truck to a burning vehicle to spray water.
-- In Dinosaurs, drag one dinosaur onto another to eat it. Reset brings eaten dinosaurs back.
+- In Dinosaurs, drag one dinosaur onto another to chomp and swallow it. After a meal the eater sometimes burps or farts. Reset brings eaten dinosaurs back.
 - In Cute Animals, drag one animal onto another for a hug, a kiss, and hearts.
 - The round picture buttons at the top switch worlds.
 - The speaker button turns sound on or off.
