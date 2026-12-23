@@ -273,12 +273,17 @@ html, body {
   animation: crash-shake 0.42s ease-out;
 }
 
-.animal.is-chomp .flip {
-  animation: chomp 0.55s ease-in-out;
+.animal.is-lunge {
+  animation: dino-lunge 0.92s ease-out;
 }
 
-.animal.is-plump .flip {
-  animation: plump 0.55s ease-out;
+.animal.is-chomp .flip {
+  animation: dino-chomp 0.92s ease-in-out;
+}
+
+.animal.is-plump .flip,
+.animal.is-tummy .flip {
+  animation: tummy-bounce 0.55s ease-out;
 }
 
 .animal.is-hug .flip {
@@ -287,6 +292,32 @@ html, body {
 
 .animal.is-eaten-pop {
   animation: eaten-pop 0.55s ease-in forwards;
+}
+
+.animal.is-being-eaten {
+  pointer-events: none;
+  z-index: 7900 !important;
+  transform: translate(-50%, -50%) scale(var(--eat-scale, 1));
+}
+
+.animal.is-being-eaten .idle-bob {
+  animation: none;
+}
+
+.animal.is-being-eaten .flip {
+  animation: prey-squish 0.92s ease-in forwards;
+}
+
+.animal.is-burp .flip {
+  animation: burp-wobble 0.86s ease-in-out;
+}
+
+.animal.is-fart .flip {
+  animation: fart-hop 0.82s ease-out;
+}
+
+.animal.is-happy .flip {
+  animation: happy-wiggle 0.74s ease-in-out;
 }
 
 .fire {
@@ -347,9 +378,112 @@ html, body {
   animation: droplet-fly 0.55s linear forwards;
 }
 
-.sparkle, .heart, .star, .steam, .ripple {
+.sparkle, .heart, .star, .steam, .ripple,
+.bite-burst, .crumb, .swallow-pop, .burp-puff, .fart-puff, .fart-squiggle {
   position: absolute;
   pointer-events: none;
+}
+
+.bite-burst {
+  width: 92px;
+  height: 92px;
+  margin: -46px 0 0 -46px;
+  animation: bite-burst-pop 0.85s ease-out forwards;
+  z-index: 2;
+}
+
+.bite-line {
+  position: absolute;
+  left: 10px;
+  width: 70px;
+  height: 18px;
+  border: 7px solid #fff7c2;
+  border-color: #fff7c2 transparent transparent transparent;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 6px rgba(255, 210, 70, 0.95));
+}
+
+.bite-line-a { top: 16px; transform: rotate(-18deg) scaleX(var(--bite-dir, 1)); }
+.bite-line-b { top: 48px; transform: rotate(16deg) scaleX(var(--bite-dir, 1)); }
+
+.bite-star {
+  position: absolute;
+  left: 32px;
+  top: 30px;
+  width: 28px;
+  height: 28px;
+  background: #ffe56a;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: sparkle-pop 0.7s ease-out forwards;
+}
+
+.bite-star-b {
+  left: 54px;
+  top: 12px;
+  width: 18px;
+  height: 18px;
+  background: #fff4a8;
+}
+
+.bite-star-c {
+  left: 14px;
+  top: 18px;
+  width: 16px;
+  height: 16px;
+  background: #ffd36a;
+}
+
+.crumb {
+  width: 14px;
+  height: 11px;
+  margin: -6px 0 0 -7px;
+  border-radius: 60% 40% 55% 45%;
+  background: #e0a24a;
+  box-shadow: 0 0 0 2px rgba(140, 80, 30, 0.28);
+  animation: crumb-fly 0.72s ease-out forwards;
+}
+
+.swallow-pop {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, #ffe08a 45%, rgba(255, 170, 70, 0) 72%);
+  animation: swallow-pop 0.42s ease-out forwards;
+}
+
+.burp-puff {
+  width: 36px;
+  height: 30px;
+  margin: -15px 0 0 -18px;
+  border-radius: 60% 50% 55% 45%;
+  background: radial-gradient(circle at 35% 30%, #f4ffe8, #9be07a 55%, #5fbf4a);
+  box-shadow: 0 0 14px rgba(150, 230, 120, 0.7);
+  animation: burp-float 1.25s ease-out forwards;
+}
+
+.burp-puff.is-white {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #e8f8dc 50%, #b7e39a);
+}
+
+.fart-puff {
+  width: 42px;
+  height: 32px;
+  margin: -16px 0 0 -21px;
+  border-radius: 55% 45% 60% 40%;
+  background: radial-gradient(circle at 40% 35%, #e7f7b0, #8dcc4a 58%, #5a9a28);
+  box-shadow: 0 0 16px rgba(120, 190, 50, 0.55);
+  animation: fart-puff-out 1.25s ease-out forwards;
+}
+
+.fart-squiggle {
+  width: 28px;
+  height: 16px;
+  margin: -8px 0 0 -14px;
+  border: 4px solid #7cbc3a;
+  border-color: #7cbc3a transparent transparent transparent;
+  border-radius: 50%;
+  animation: fart-squiggle 1.05s ease-out forwards;
 }
 
 .sparkle {
@@ -489,10 +623,94 @@ html, body {
   70% { transform: scaleX(var(--face, 1)) scale(0.96, 1.08); }
 }
 
+@keyframes dino-lunge {
+  0% { transform: translate(-50%, -50%); }
+  28% { transform: translate(calc(-50% + var(--lunge-x, 12px)), calc(-50% + var(--lunge-y, 0px))); }
+  100% { transform: translate(-50%, -50%); }
+}
+
+@keyframes dino-chomp {
+  0% { transform: scaleX(var(--face, 1)) scale(1) rotate(0deg); }
+  12% { transform: scaleX(var(--face, 1)) scale(1.1, 0.88) rotate(calc(var(--face, 1) * -10deg)) translateX(calc(var(--face, 1) * 5px)); }
+  24% { transform: scaleX(var(--face, 1)) scale(0.92, 1.14) rotate(calc(var(--face, 1) * 8deg)); }
+  38% { transform: scaleX(var(--face, 1)) scale(1.16, 0.84) rotate(calc(var(--face, 1) * -12deg)) translateY(3px); }
+  52% { transform: scaleX(var(--face, 1)) scale(0.94, 1.12) rotate(calc(var(--face, 1) * 7deg)); }
+  66% { transform: scaleX(var(--face, 1)) scale(1.12, 0.88) rotate(calc(var(--face, 1) * -8deg)); }
+  82% { transform: scaleX(var(--face, 1)) scale(1.04, 0.98) rotate(0deg); }
+  100% { transform: scaleX(var(--face, 1)) scale(1); }
+}
+
+@keyframes prey-squish {
+  0% { transform: scaleX(var(--face, 1)) scale(1); }
+  40% { transform: scaleX(var(--face, 1)) scale(0.86, 1.12) rotate(calc(var(--face, 1) * 8deg)); }
+  100% { transform: scaleX(var(--face, 1)) scale(0.28, 0.22); }
+}
+
 @keyframes plump {
   0% { transform: scaleX(var(--face, 1)) scale(1); }
   40% { transform: scaleX(var(--face, 1)) scale(1.18, 1.12); }
   100% { transform: scaleX(var(--face, 1)) scale(1); }
+}
+
+@keyframes tummy-bounce {
+  0% { transform: scaleX(var(--face, 1)) scale(1); }
+  35% { transform: scaleX(var(--face, 1)) scale(1.2, 1.14) translateY(3px); }
+  70% { transform: scaleX(var(--face, 1)) scale(0.96, 1.06); }
+  100% { transform: scaleX(var(--face, 1)) scale(1); }
+}
+
+@keyframes burp-wobble {
+  0%, 100% { transform: scaleX(var(--face, 1)) scale(1) rotate(0deg); }
+  20% { transform: scaleX(var(--face, 1)) scale(1.06, 0.96) rotate(calc(var(--face, 1) * -10deg)); }
+  45% { transform: scaleX(var(--face, 1)) scale(0.97, 1.05) rotate(calc(var(--face, 1) * 9deg)); }
+  70% { transform: scaleX(var(--face, 1)) scale(1.03, 0.98) rotate(calc(var(--face, 1) * -5deg)); }
+}
+
+@keyframes fart-hop {
+  0%, 100% { transform: scaleX(var(--face, 1)) scale(1) translateY(0); }
+  25% { transform: scaleX(var(--face, 1)) scale(1.08, 0.9) translateY(4px); }
+  55% { transform: scaleX(var(--face, 1)) scale(0.96, 1.08) translateY(-14px); }
+  78% { transform: scaleX(var(--face, 1)) scale(1.04, 0.96) translateY(2px); }
+}
+
+@keyframes happy-wiggle {
+  0%, 100% { transform: scaleX(var(--face, 1)) scale(1) rotate(0deg); }
+  25% { transform: scaleX(var(--face, 1)) scale(1.05, 0.96) rotate(calc(var(--face, 1) * -7deg)); }
+  50% { transform: scaleX(var(--face, 1)) scale(0.97, 1.05) rotate(calc(var(--face, 1) * 7deg)); }
+  75% { transform: scaleX(var(--face, 1)) scale(1.03, 0.98) rotate(calc(var(--face, 1) * -4deg)); }
+}
+
+@keyframes bite-burst-pop {
+  0% { transform: scale(0.7) rotate(-12deg); opacity: 1; }
+  35% { transform: scale(1.25) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1.55) rotate(12deg); opacity: 0; }
+}
+
+@keyframes crumb-fly {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--cx, 18px), var(--cy, 16px)) scale(0.4) rotate(50deg); opacity: 0; }
+}
+
+@keyframes swallow-pop {
+  0% { transform: scale(0.3); opacity: 1; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes burp-float {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+  40% { transform: translate(calc(var(--bx, 24px) * 0.45), calc(var(--by, -48px) * 0.4)) scale(1.15); opacity: 1; }
+  100% { transform: translate(var(--bx, 24px), var(--by, -48px)) scale(1.45); opacity: 0; }
+}
+
+@keyframes fart-puff-out {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+  40% { transform: translate(calc(var(--fxp, -28px) * 0.45), calc(var(--fyp, 8px) * 0.4)) scale(1.2); opacity: 1; }
+  100% { transform: translate(var(--fxp, -28px), var(--fyp, 8px)) scale(1.55); opacity: 0; }
+}
+
+@keyframes fart-squiggle {
+  0% { transform: translate(0, 0) scale(0.4) rotate(-20deg); opacity: 1; }
+  100% { transform: translate(var(--fxp, -30px), var(--fyp, -6px)) scale(1.2) rotate(25deg); opacity: 0; }
 }
 
 @keyframes eaten-pop {

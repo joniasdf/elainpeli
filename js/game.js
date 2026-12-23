@@ -23,6 +23,11 @@
   var drags = {};
   var DRAG_THRESHOLD = 12;
   var extinguishTimers = [];
+  var eatTimers = [];
+  var eatFrames = [];
+  var eatGeneration = 0;
+  var forcedMealReaction = null;
+  var CHOMP_MS = 920;
 
   try {
     var saved = localStorage.getItem("taptitaptap-sound") || localStorage.getItem("elainpiha-sound");
@@ -117,6 +122,202 @@
     tone(180, 0.12, "square", 0.09, 90);
     setTimeout(function () { tone(150, 0.14, "square", 0.08, 70); }, 140);
     setTimeout(function () { tone(240, 0.16, "triangle", 0.07, 120); }, 280);
+  }
+
+  function playChompBite(when, pitch) {
+    if (!soundOn) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime + (when || 0);
+    var length = Math.floor(ctx.sampleRate * 0.09);
+    var buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    var src = ctx.createBufferSource();
+    src.buffer = buffer;
+    var filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(pitch || 1400, now);
+    filter.Q.value = 1.4;
+    var noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.22, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    src.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    src.start(now);
+
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime((pitch || 1400) * 0.12, now);
+    osc.frequency.exponentialRampToValueAtTime(70, now + 0.1);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  }
+
+  function playGulpSound(when) {
+    if (!soundOn) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime + (when || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(260, now);
+    osc.frequency.exponentialRampToValueAtTime(90, now + 0.18);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.22);
+
+    var osc2 = ctx.createOscillator();
+    var gain2 = ctx.createGain();
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(180, now + 0.08);
+    osc2.frequency.exponentialRampToValueAtTime(70, now + 0.26);
+    gain2.gain.setValueAtTime(0.0001, now + 0.08);
+    gain2.gain.exponentialRampToValueAtTime(0.1, now + 0.11);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.08);
+    osc2.stop(now + 0.3);
+  }
+
+  function playChompSound() {
+    playChompBite(0, 1500);
+    playChompBite(0.22, 1280);
+    playChompBite(0.44, 1180);
+    playGulpSound(0.68);
+    setTimeout(function () { tone(210, 0.12, "triangle", 0.06, 140); }, 860);
+  }
+
+  function playBurpSound() {
+    if (!soundOn) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(92, now);
+    osc.frequency.exponentialRampToValueAtTime(148, now + 0.1);
+    osc.frequency.exponentialRampToValueAtTime(74, now + 0.34);
+    osc.frequency.linearRampToValueAtTime(52, now + 0.58);
+
+    var lfo = ctx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.value = 13;
+    var lfoGain = ctx.createGain();
+    lfoGain.gain.value = 16;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    var formant = ctx.createBiquadFilter();
+    formant.type = "bandpass";
+    formant.frequency.setValueAtTime(260, now);
+    formant.frequency.linearRampToValueAtTime(430, now + 0.18);
+    formant.frequency.linearRampToValueAtTime(170, now + 0.56);
+    formant.Q.value = 5.2;
+
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.24, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.13, now + 0.22);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+    osc.connect(formant);
+    formant.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + 0.62);
+    lfo.stop(now + 0.62);
+
+    for (var i = 0; i < 6; i++) {
+      (function (index) {
+        var bubble = ctx.createOscillator();
+        var bubbleGain = ctx.createGain();
+        var start = now + 0.06 + index * 0.07;
+        bubble.type = "sine";
+        bubble.frequency.setValueAtTime(210 + index * 18, start);
+        bubble.frequency.exponentialRampToValueAtTime(90, start + 0.08);
+        bubbleGain.gain.setValueAtTime(0.0001, start);
+        bubbleGain.gain.exponentialRampToValueAtTime(0.07, start + 0.015);
+        bubbleGain.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+        bubble.connect(bubbleGain);
+        bubbleGain.connect(ctx.destination);
+        bubble.start(start);
+        bubble.stop(start + 0.1);
+      })(i);
+    }
+  }
+
+  function playFartSound() {
+    if (!soundOn) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(118, now);
+    osc.frequency.exponentialRampToValueAtTime(86, now + 0.12);
+    osc.frequency.exponentialRampToValueAtTime(64, now + 0.28);
+    osc.frequency.linearRampToValueAtTime(48, now + 0.52);
+
+    var pulse = ctx.createOscillator();
+    pulse.type = "square";
+    pulse.frequency.setValueAtTime(92, now);
+    pulse.frequency.linearRampToValueAtTime(58, now + 0.5);
+
+    var sputter = ctx.createOscillator();
+    sputter.type = "square";
+    sputter.frequency.setValueAtTime(22, now);
+    sputter.frequency.linearRampToValueAtTime(14, now + 0.5);
+    var sputterGain = ctx.createGain();
+    sputterGain.gain.value = 0.45;
+
+    var mix = ctx.createGain();
+    mix.gain.value = 0.55;
+    var pulseMix = ctx.createGain();
+    pulseMix.gain.value = 0.28;
+
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(520, now);
+    filter.frequency.exponentialRampToValueAtTime(180, now + 0.5);
+    filter.Q.value = 3.4;
+
+    var amp = ctx.createGain();
+    amp.gain.value = 0.7;
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.2, now + 0.03);
+    gain.gain.setValueAtTime(0.16, now + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+
+    sputter.connect(sputterGain);
+    sputterGain.connect(amp.gain);
+    osc.connect(mix);
+    pulse.connect(pulseMix);
+    mix.connect(filter);
+    pulseMix.connect(filter);
+    filter.connect(amp);
+    amp.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    pulse.start(now);
+    sputter.start(now);
+    osc.stop(now + 0.58);
+    pulse.stop(now + 0.58);
+    sputter.stop(now + 0.58);
   }
 
   function playKissSound() {
@@ -328,7 +529,7 @@
     player.raf = requestAnimationFrame(tick);
   }
 
-  function spawnFx(className, x, y, extra) {
+  function spawnFx(className, x, y, extra, life) {
     var node = document.createElement("span");
     node.className = className;
     node.style.left = x + "px";
@@ -337,7 +538,7 @@
     fx.appendChild(node);
     setTimeout(function () {
       if (node.parentNode) node.parentNode.removeChild(node);
-    }, 1300);
+    }, life || 1300);
     return node;
   }
 
@@ -507,24 +708,219 @@
     extinguishTimers.push(timer);
   }
 
+  function laterEat(fn, ms) {
+    var gen = eatGeneration;
+    var timer = setTimeout(function () {
+      if (gen !== eatGeneration) return;
+      fn();
+    }, ms);
+    eatTimers.push(timer);
+    return timer;
+  }
+
+  function facingSign(player) {
+    return player.dir === "left" ? -1 : 1;
+  }
+
+  function mouthPoint(player) {
+    var face = facingSign(player);
+    return {
+      x: player.x + face * player.size * 0.36,
+      y: player.y - player.size * 0.06
+    };
+  }
+
+  function tailPoint(player) {
+    var face = facingSign(player);
+    return {
+      x: player.x - face * player.size * 0.42,
+      y: player.y + player.size * 0.16
+    };
+  }
+
+  function burstBite(x, y, face) {
+    spawnFx("bite-burst", x, y, function (node) {
+      node.style.setProperty("--bite-dir", String(face));
+      node.innerHTML = '<span class="bite-line bite-line-a"></span><span class="bite-line bite-line-b"></span><span class="bite-star"></span><span class="bite-star bite-star-b"></span><span class="bite-star bite-star-c"></span>';
+    }, 1100);
+    burstStars(x, y);
+    for (var i = 0; i < 10; i++) {
+      (function (index) {
+        var angle = (-0.9 + index * 0.2) * face;
+        spawnFx("crumb", x, y, function (node) {
+          node.style.setProperty("--cx", Math.cos(angle) * (28 + index * 6) * face + "px");
+          node.style.setProperty("--cy", (16 + (index % 4) * 10) + "px");
+          node.style.animationDelay = (index * 0.03) + "s";
+        }, 1100);
+      })(i);
+    }
+  }
+
+  function burstSwallow(x, y) {
+    spawnFx("swallow-pop", x, y, null, 700);
+    burstStars(x, y);
+  }
+
+  function burstBurp(player) {
+    var mouth = mouthPoint(player);
+    var face = facingSign(player);
+    for (var i = 0; i < 7; i++) {
+      (function (index) {
+        spawnFx("burp-puff" + (index % 2 ? " is-white" : ""), mouth.x, mouth.y, function (node) {
+          node.style.setProperty("--bx", (face * (22 + index * 12)) + "px");
+          node.style.setProperty("--by", (-36 - index * 14) + "px");
+          node.style.animationDelay = (index * 0.05) + "s";
+          node.style.width = (28 + (index % 3) * 12) + "px";
+          node.style.height = (24 + (index % 3) * 10) + "px";
+        }, 1800);
+      })(i);
+    }
+  }
+
+  function burstFart(player) {
+    var tail = tailPoint(player);
+    var face = facingSign(player);
+    for (var i = 0; i < 6; i++) {
+      (function (index) {
+        spawnFx("fart-puff", tail.x, tail.y, function (node) {
+          node.style.setProperty("--fxp", (-face * (20 + index * 14)) + "px");
+          node.style.setProperty("--fyp", (8 + (index % 3) * 10 - index * 5) + "px");
+          node.style.animationDelay = (index * 0.05) + "s";
+          node.style.width = (34 + (index % 3) * 12) + "px";
+          node.style.height = (26 + (index % 3) * 10) + "px";
+        }, 1800);
+      })(i);
+    }
+    for (var j = 0; j < 4; j++) {
+      (function (index) {
+        spawnFx("fart-squiggle", tail.x, tail.y, function (node) {
+          node.style.setProperty("--fxp", (-face * (30 + index * 16)) + "px");
+          node.style.setProperty("--fyp", (-10 + index * 9) + "px");
+          node.style.animationDelay = (0.04 + index * 0.06) + "s";
+        }, 1400);
+      })(j);
+    }
+  }
+
+  function pickMealReaction() {
+    if (forcedMealReaction) {
+      var forced = forcedMealReaction;
+      forcedMealReaction = null;
+      return forced;
+    }
+    var roll = Math.random();
+    if (roll < 0.35) return "burp";
+    if (roll < 0.7) return "fart";
+    return "wiggle";
+  }
+
+  function playMealReaction(eater) {
+    if (!eater || eater.eaten) return;
+    var kind = pickMealReaction();
+    eater.el.classList.remove("is-tummy");
+    if (kind === "burp") {
+      playBurpSound();
+      burstBurp(eater);
+      eater.el.classList.add("is-burp");
+      laterEat(function () {
+        eater.el.classList.remove("is-burp", "is-busy", "is-lunge", "is-chomp");
+      }, 900);
+      return;
+    }
+    if (kind === "fart") {
+      playFartSound();
+      burstFart(eater);
+      eater.el.classList.add("is-fart");
+      laterEat(function () {
+        eater.el.classList.remove("is-fart", "is-busy", "is-lunge", "is-chomp");
+      }, 900);
+      return;
+    }
+    eater.el.classList.add("is-happy");
+    laterEat(function () {
+      eater.el.classList.remove("is-happy", "is-busy", "is-lunge", "is-chomp");
+    }, 780);
+  }
+
+  function pullPreyIntoMouth(eater, prey, duration) {
+    var gen = eatGeneration;
+    var startX = prey.x;
+    var startY = prey.y;
+    var start = performance.now();
+    prey.el.classList.add("is-being-eaten");
+    function tick(now) {
+      if (gen !== eatGeneration || !prey.eaten || prey.el.classList.contains("is-eaten")) return;
+      var t = Math.min(1, (now - start) / duration);
+      var ease = t * t * (3 - 2 * t);
+      var mouth = mouthPoint(eater);
+      applyPosition(
+        prey,
+        startX + (mouth.x - startX) * ease,
+        startY + (mouth.y - startY) * ease,
+        prey.size
+      );
+      prey.el.style.setProperty("--eat-scale", String(1 - 0.88 * ease));
+      prey.el.style.opacity = String(1 - 0.15 * ease);
+      if (t < 1) eatFrames.push(requestAnimationFrame(tick));
+    }
+    eatFrames.push(requestAnimationFrame(tick));
+  }
+
+  function lungeToward(eater, prey) {
+    var dx = prey.x - eater.x;
+    var dy = prey.y - eater.y;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    var step = Math.min(26, Math.max(10, dist * 0.18));
+    applyPosition(eater, eater.x + (dx / dist) * step, eater.y + (dy / dist) * step * 0.35, eater.size);
+    eater.moved = true;
+    eater.el.style.setProperty("--lunge-x", ((dx / dist) * 14) + "px");
+    eater.el.style.setProperty("--lunge-y", ((dy / dist) * 8) + "px");
+  }
+
   function eatDinosaur(eater, prey) {
-    playNomSound();
+    if (!eater || !prey || prey.eaten) return;
+    var faceDir = prey.x >= eater.x ? "right" : "left";
+    setFacing(eater, faceDir);
+    lungeToward(eater, prey);
+    playChompSound();
     playAnim(eater);
-    standBeside(eater, prey);
-    eater.el.classList.add("is-busy", "is-chomp");
-    setFacing(eater, prey.x >= eater.x ? "right" : "left");
-    burstStars(prey.x, prey.y);
-    prey.el.classList.add("is-eaten-pop");
+    eater.el.classList.add("is-busy", "is-lunge", "is-chomp");
     prey.eaten = true;
-    setTimeout(function () {
+    prey.el.classList.add("is-busy");
+    pullPreyIntoMouth(eater, prey, CHOMP_MS);
+
+    laterEat(function () {
+      var mouth = mouthPoint(eater);
+      burstBite(mouth.x, mouth.y, facingSign(eater));
+    }, 80);
+    laterEat(function () {
+      var mouth = mouthPoint(eater);
+      burstBite(mouth.x, mouth.y, facingSign(eater));
+    }, 300);
+    laterEat(function () {
+      var mouth = mouthPoint(eater);
+      burstBite(mouth.x, mouth.y, facingSign(eater));
+    }, 520);
+
+    laterEat(function () {
+      var mouth = mouthPoint(eater);
+      burstSwallow(mouth.x, mouth.y);
       prey.el.classList.add("is-eaten");
-      prey.el.classList.remove("is-eaten-pop");
+      prey.el.classList.remove("is-being-eaten", "is-busy", "is-eaten-pop");
+      prey.el.style.opacity = "";
+      prey.el.style.removeProperty("--eat-scale");
       eater.el.classList.remove("is-chomp");
-      eater.el.classList.add("is-plump");
-    }, 420);
-    setTimeout(function () {
-      eater.el.classList.remove("is-busy", "is-plump");
-    }, 980);
+      eater.el.classList.add("is-tummy", "is-plump");
+    }, CHOMP_MS);
+
+    laterEat(function () {
+      eater.el.classList.remove("is-plump");
+    }, CHOMP_MS + 520);
+
+    var reactionDelay = 600 + Math.random() * 300;
+    laterEat(function () {
+      playMealReaction(eater);
+    }, CHOMP_MS + reactionDelay);
   }
 
   function hugKiss(a, b) {
@@ -687,13 +1083,24 @@
     return map;
   }
 
+  function clearEatWork() {
+    eatGeneration += 1;
+    eatTimers.forEach(function (timer) { clearTimeout(timer); });
+    eatTimers = [];
+    eatFrames.forEach(function (frame) { cancelAnimationFrame(frame); });
+    eatFrames = [];
+    forcedMealReaction = null;
+  }
+
   function clearEffects() {
     fx.innerHTML = "";
     extinguishTimers.forEach(function (timer) { clearTimeout(timer); });
     extinguishTimers = [];
+    clearEatWork();
   }
 
   function resetThemeState() {
+    clearEatWork();
     objects.forEach(function (obj) {
       var player = players[obj.id];
       if (!player) return;
@@ -702,7 +1109,11 @@
       player.eaten = false;
       player.moved = false;
       player.dragging = false;
-      player.el.classList.remove("is-eaten", "is-eaten-pop", "is-dragging", "is-busy", "is-crash", "is-chomp", "is-plump", "is-hug", "is-drop");
+      player.el.classList.remove("is-eaten", "is-eaten-pop", "is-dragging", "is-busy", "is-crash", "is-chomp", "is-plump", "is-hug", "is-drop", "is-lunge", "is-tummy", "is-being-eaten", "is-burp", "is-fart", "is-happy");
+      player.el.style.opacity = "";
+      player.el.style.removeProperty("--eat-scale");
+      player.el.style.removeProperty("--lunge-x");
+      player.el.style.removeProperty("--lunge-y");
       setFacing(player, obj.face === "left" ? "left" : "right");
     });
     clearEffects();
@@ -860,6 +1271,19 @@
       from.moved = true;
       applyPosition(from, to.x + Math.max(8, to.size * 0.12), to.y, from.size);
       return handleDropInteraction(from);
+    },
+    forceMealReaction: function (kind) {
+      forcedMealReaction = kind || null;
+    },
+    mealState: function () {
+      return {
+        generation: eatGeneration,
+        puffs: fx.querySelectorAll(".burp-puff, .fart-puff, .bite-burst, .crumb").length,
+        busy: objects.some(function (obj) {
+          var player = players[obj.id];
+          return player && (player.el.classList.contains("is-chomp") || player.el.classList.contains("is-burp") || player.el.classList.contains("is-fart") || player.el.classList.contains("is-being-eaten"));
+        })
+      };
     },
     snapshot: function () {
       return objects.map(function (obj) {
