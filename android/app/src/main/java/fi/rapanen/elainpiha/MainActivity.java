@@ -21,7 +21,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
-    private static final String TAG = "Elainpiha";
+    private static final String TAG = "Taptitaptap";
     private static final String START_URL = "file:///android_asset/www/index.html";
     private static final int SKY = Color.parseColor("#8EC8F0");
 

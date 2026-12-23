@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Eläinpiha</string>
-    <string name="external_link_title">Avaa verkkosivu?</string>
-    <string name="external_link_message">Tämä linkki avaa selaimen ja tarvitsee verkkoyhteyden. Avaa vain, jos olet aikuinen.\n\n%1$s</string>
-    <string name="external_link_cancel">Peruuta</string>
-    <string name="external_link_open">Avaa</string>
+    <string name="app_name">Taptitaptap</string>
+    <string name="external_link_title">Open a web page?</string>
+    <string name="external_link_message">This link opens the browser and needs an internet connection. Open it only if you are a grown-up.\n\n%1$s</string>
+    <string name="external_link_cancel">Cancel</string>
+    <string name="external_link_open">Open</string>
 </resources>

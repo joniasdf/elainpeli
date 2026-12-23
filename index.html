@@ -1,34 +1,56 @@
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#8ec8f0">
-  <title>Eläinpiha</title>
+  <title>Taptitaptap</title>
   <link rel="icon" href="assets/img/cow.png">
   <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
   <div class="scene" id="scene">
-    <img class="meadow meadow-landscape" src="assets/img/meadow.jpg" alt="">
-    <img class="meadow meadow-portrait" src="assets/img/meadow-portrait.jpg" alt="">
+    <img class="meadow meadow-landscape" id="bgLand" src="assets/img/meadow.jpg" alt="">
+    <img class="meadow meadow-portrait" id="bgPort" src="assets/img/meadow-portrait.jpg" alt="">
 
     <header class="topbar">
-      <h1>Eläinpiha</h1>
-      <p class="hint" id="hint">Tökkää tai siirrä eläintä!</p>
+      <h1 class="brand">Taptitaptap</h1>
+      <div class="themes" id="themeBar" role="toolbar" aria-label="Themes"></div>
       <div class="controls">
-        <button type="button" class="ctrl" id="soundBtn" aria-pressed="true" aria-label="Äänet päällä">Äänet päällä</button>
-        <button type="button" class="ctrl" id="fullBtn" aria-label="Koko näyttö">Koko näyttö</button>
+        <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Sound on" title="Sound on">
+          <svg class="icon icon-sound-on" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 18h8l10-8v28L16 30H8z" fill="currentColor"/>
+            <path d="M32 16c3 3 3 13 0 16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M37 12c6 6 6 18 0 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon icon-sound-off" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 18h8l10-8v28L16 30H8z" fill="currentColor"/>
+            <path d="M31 18l12 12M43 18L31 30" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="resetBtn" aria-label="Reset" title="Reset">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M36 16a14 14 0 1 0 3 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M36 8v12H24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="fullBtn" aria-label="Fullscreen" title="Fullscreen">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M10 18V10h8M30 10h8v8M38 30v8h-8M18 38h-8v-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <main class="yard" id="yard" aria-label="Eläimet"></main>
+    <main class="yard" id="yard" aria-label="Play area"></main>
+    <div class="fx-layer" id="fx" aria-hidden="true"></div>
 
-    <p class="parent-note"><a href="credits.html">Äänien lähteet</a></p>
+    <p class="parent-note"><a href="credits.html">Credits</a></p>
   </div>
   <script src="js/sprites.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

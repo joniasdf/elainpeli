@@ -1,6 +1,6 @@
-# Eläinpiha Android
+# Taptitaptap Android
 
-Offline Android app for the Eläinpiha children's game. The APK contains the same HTML, CSS, JavaScript, images, WebP animations, sounds and font as the GitHub Pages site. The app does not request the `INTERNET` permission.
+Offline Android app for the Taptitaptap children's game. The APK contains the same HTML, CSS, JavaScript, images, WebP animations, sounds and font as the GitHub Pages site. The app does not request the `INTERNET` permission.
 
 The web game stays at the repository root so GitHub Pages keeps serving `index.html`. This folder only wraps those files.
 
@@ -21,14 +21,15 @@ cp /path/to/keystore.properties.example keystore.properties
 ./gradlew copyReleaseApk
 ```
 
-The signed file is written to `android/dist/Elainpiha.apk`.
+The signed file is written to `android/dist/Taptitaptap.apk`.
 
 `keystore.properties`, `*.jks` and `local.properties` are gitignored. Do not commit the signing key or its passwords. Future updates must be signed with the same key.
 
 ## Behaviour
 
 - Package name: `fi.rapanen.elainpiha`
-- Launcher name: Eläinpiha
+- Launcher name: Taptitaptap
+- Version: 1.1.0 (`versionCode` 3)
 - The game loads from `file:///android_asset/www/index.html`
 - Audio still starts from the child's tap
 - Source links on the credits page stay inside the app until a parent confirms a dialog. The web credits page is unchanged.
