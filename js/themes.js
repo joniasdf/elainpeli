@@ -91,5 +91,17 @@ window.TAPTITAPTAP_THEMES = [
       { id: "fox", name: "Fox", face: "front", land: [28, 80], port: [28, 80], scale: 1 },
       { id: "koala", name: "Koala", face: "front", land: [62, 82], port: [72, 80], scale: 1 }
     ]
+  },
+  {
+    id: "draw-white",
+    title: "White drawing board",
+    kind: "draw",
+    objects: []
+  },
+  {
+    id: "draw-black",
+    title: "Black drawing board",
+    kind: "draw",
+    objects: []
   }
 ];

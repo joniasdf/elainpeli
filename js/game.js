@@ -11,6 +11,10 @@
   var themeBar = document.getElementById("themeBar");
   var bgLand = document.getElementById("bgLand");
   var bgPort = document.getElementById("bgPort");
+  var scene = document.getElementById("scene");
+  var drawApi = window.TaptitaptapDraw;
+  var DRAW_WHITE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="26" height="34" rx="3.5" fill="#ffffff" stroke="#c5ccd6" stroke-width="2"/><path d="M14 27c4.2-9.5 8.2-3.4 12.4-11.2 2.6-4.8 7.2-1.6 9.2 3.4" fill="none" stroke="#ff5a7a" stroke-width="3.1" stroke-linecap="round"/><path d="M15 33.5c5.6-3.2 10.2 2.2 16.4-3.6" fill="none" stroke="#3d8bff" stroke-width="3.1" stroke-linecap="round"/><rect x="29.5" y="8" width="7.2" height="20" rx="2" transform="rotate(28 33.1 18)" fill="#ffcc33" stroke="#d89a18" stroke-width="1.2"/><path d="M34.8 26.6l3.4 2.2-2.8 1.4z" fill="#f4e2b0"/></svg>';
+  var DRAW_BLACK_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="31" rx="4.5" fill="#161922" stroke="#6d7cff" stroke-width="2"/><path d="M13 28c4.8-11.4 9.2-2.6 14.2-10.6 2.8-4.6 7.4.2 9.4 5.6" fill="none" stroke="#5dffb0" stroke-width="3.2" stroke-linecap="round"/><path d="M14 33.2c6.6-2.2 11.2 3.2 18.2-4.6" fill="none" stroke="#ff6ad5" stroke-width="3.2" stroke-linecap="round"/><circle cx="34.5" cy="16.5" r="1.7" fill="#ffe14a"/></svg>';
 
   var soundOn = true;
   var audioUnlocked = false;
@@ -478,6 +482,10 @@
   }
 
   function layoutWhenReady() {
+    if (drawApi && drawApi.isActive()) {
+      drawApi.resize();
+      return;
+    }
     if (!layout()) requestAnimationFrame(layoutWhenReady);
   }
 
@@ -1121,9 +1129,29 @@
     layoutWhenReady();
   }
 
+  function markThemeButtons(id) {
+    var buttons = themeBar.querySelectorAll(".theme-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      var active = buttons[i].getAttribute("data-theme") === id;
+      buttons[i].classList.toggle("is-active", active);
+      buttons[i].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
   function showTheme(id) {
     var theme = themeById(id);
+    if (drawApi && drawApi.isActive()) drawApi.leave();
     currentThemeId = theme.id;
+    if (theme.kind === "draw") {
+      yard.innerHTML = "";
+      players = {};
+      objects = [];
+      drags = {};
+      clearEffects();
+      if (drawApi) drawApi.enter(theme.id);
+      markThemeButtons(theme.id);
+      return;
+    }
     bgLand.src = theme.bgLand;
     bgPort.src = theme.bgPort;
     yard.innerHTML = "";
@@ -1132,12 +1160,7 @@
     objects.forEach(function (obj) {
       if (players[obj.id]) yard.appendChild(players[obj.id].el);
     });
-    var buttons = themeBar.querySelectorAll(".theme-btn");
-    for (var i = 0; i < buttons.length; i++) {
-      var active = buttons[i].getAttribute("data-theme") === theme.id;
-      buttons[i].classList.toggle("is-active", active);
-      buttons[i].setAttribute("aria-pressed", active ? "true" : "false");
-    }
+    markThemeButtons(theme.id);
     resetThemeState();
   }
 
@@ -1150,11 +1173,15 @@
       btn.setAttribute("aria-label", theme.title);
       btn.setAttribute("title", theme.title);
       btn.setAttribute("aria-pressed", "false");
-      var img = document.createElement("img");
-      img.src = "assets/img/" + theme.preview + ".png";
-      img.alt = "";
-      img.draggable = false;
-      btn.appendChild(img);
+      if (theme.kind === "draw") {
+        btn.innerHTML = theme.id === "draw-black" ? DRAW_BLACK_ICON : DRAW_WHITE_ICON;
+      } else {
+        var img = document.createElement("img");
+        img.src = "assets/img/" + theme.preview + ".png";
+        img.alt = "";
+        img.draggable = false;
+        btn.appendChild(img);
+      }
       btn.addEventListener("click", function () {
         unlockAudio();
         showTheme(theme.id);
@@ -1210,6 +1237,17 @@
     return /; wv\)/.test(ua) || /file:\/\/\/android_asset\//.test(location.href);
   }
 
+  if (drawApi) {
+    drawApi.init({
+      canvas: document.getElementById("drawCanvas"),
+      palette: document.getElementById("drawPalette"),
+      scene: scene,
+      fx: fx,
+      unlockAudio: unlockAudio,
+      soundOn: function () { return soundOn; }
+    });
+  }
+
   buildThemeBar();
   setSoundButton();
   showTheme("farm");
@@ -1227,6 +1265,10 @@
 
   resetBtn.addEventListener("click", function () {
     unlockAudio();
+    if (drawApi && drawApi.isActive()) {
+      drawApi.clear();
+      return;
+    }
     resetThemeState();
   });
 
@@ -1256,13 +1298,28 @@
   document.addEventListener("gesturestart", function (event) { event.preventDefault(); });
   document.addEventListener("dblclick", function (event) { event.preventDefault(); });
   document.addEventListener("touchmove", function (event) {
-    if (Object.keys(drags).length || event.touches.length > 1) event.preventDefault();
+    if ((drawApi && drawApi.isActive()) || Object.keys(drags).length || event.touches.length > 1) event.preventDefault();
   }, { passive: false });
 
   window.Taptitaptap = {
     theme: function () { return currentThemeId; },
     switchTheme: showTheme,
-    reset: resetThemeState,
+    reset: function () {
+      if (drawApi && drawApi.isActive()) {
+        drawApi.clear();
+        return;
+      }
+      resetThemeState();
+    },
+    drawing: function () {
+      if (!drawApi) return null;
+      return {
+        active: drawApi.isActive(),
+        board: drawApi.board(),
+        color: drawApi.color(),
+        hasInk: drawApi.hasInk()
+      };
+    },
     player: function (id) { return players[id]; },
     dropOnto: function (fromId, toId) {
       var from = players[fromId];
