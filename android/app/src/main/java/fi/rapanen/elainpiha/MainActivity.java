@@ -2,7 +2,10 @@ package fi.rapanen.elainpiha;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -21,19 +24,25 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import java.util.Locale;
+
 public class MainActivity extends Activity {
     private static final String TAG = "Taptitaptap";
     private static final String START_URL = "file:///android_asset/www/index.html";
+    private static final String PREFS = "taptitaptap";
+    private static final String PREF_LANG = "lang";
     private static final int SKY = Color.parseColor("#8EC8F0");
 
     private FrameLayout root;
     private WebView webView;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
+    private String uiLang = "en";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        uiLang = readSavedLang();
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(SKY);
@@ -168,12 +177,35 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    private String readSavedLang() {
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String saved = prefs.getString(PREF_LANG, "");
+        if ("fi".equals(saved) || "en".equals(saved)) {
+            return saved;
+        }
+        String device = Locale.getDefault().getLanguage();
+        return "fi".equals(device) ? "fi" : "en";
+    }
+
+    private void saveLang(String lang) {
+        uiLang = "fi".equals(lang) ? "fi" : "en";
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(PREF_LANG, uiLang).apply();
+    }
+
+    private Context uiContext() {
+        Locale locale = "fi".equals(uiLang) ? new Locale("fi") : Locale.ENGLISH;
+        Configuration config = new Configuration(getResources().getConfiguration());
+        config.setLocale(locale);
+        return createConfigurationContext(config);
+    }
+
     private void confirmExternalLink(Uri uri) {
+        Context ui = uiContext();
         new AlertDialog.Builder(this)
-                .setTitle(R.string.external_link_title)
-                .setMessage(getString(R.string.external_link_message, uri.toString()))
-                .setNegativeButton(R.string.external_link_cancel, null)
-                .setPositiveButton(R.string.external_link_open, (dialog, which) -> {
+                .setTitle(ui.getString(R.string.external_link_title))
+                .setMessage(ui.getString(R.string.external_link_message, uri.toString()))
+                .setNegativeButton(ui.getString(R.string.external_link_cancel), null)
+                .setPositiveButton(ui.getString(R.string.external_link_open), (dialog, which) -> {
                     Intent intent = new Intent(Intent.ACTION_VIEW, uri);
                     intent.addCategory(Intent.CATEGORY_BROWSABLE);
                     try {
@@ -253,6 +285,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isAndroidApp() {
             return true;
+        }
+
+        @JavascriptInterface
+        public void setLanguage(String lang) {
+            runOnUiThread(() -> saveLang(lang));
         }
     }
 

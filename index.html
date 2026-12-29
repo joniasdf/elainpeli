@@ -9,8 +9,88 @@
   <title>Taptitaptap</title>
   <link rel="icon" href="assets/img/cow.png">
   <link rel="stylesheet" href="css/game.css">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("taptitaptap-parent");
+        var lang = "en";
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed.lang === "fi" || parsed.lang === "en") lang = parsed.lang;
+        } else if (String(navigator.language || "").toLowerCase().indexOf("fi") === 0) {
+          lang = "fi";
+        }
+        document.documentElement.lang = lang;
+      } catch (err) {}
+    })();
+  </script>
 </head>
 <body>
+  <div class="splash" id="splash" role="dialog" aria-labelledby="splashTitle" aria-live="polite">
+    <div class="splash-card">
+      <img class="splash-animal" src="assets/img/cow.png" alt="" width="128" height="128">
+      <h1 class="splash-title" id="splashTitle">Taptitaptap</h1>
+      <div class="splash-progress" aria-hidden="true">
+        <div class="splash-bar" id="splashBar"></div>
+      </div>
+      <p class="splash-loading" id="splashLoading" data-i18n="splashLoading">Loading…</p>
+      <p class="splash-hint" id="splashHint">
+        <span data-i18n="splashHintBeforeGear">Grown-ups: triple tap</span>
+        <span class="splash-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path fill="currentColor" d="M20.2 6.5h7.6l1.1 4.2c1.2.4 2.3 1 3.3 1.8l4.1-1.6 3.8 3.8-1.6 4.1c.8 1 1.4 2.1 1.8 3.3l4.2 1.1v7.6l-4.2 1.1c-.4 1.2-1 2.3-1.8 3.3l1.6 4.1-3.8 3.8-4.1-1.6c-1 .8-2.1 1.4-3.3 1.8l-1.1 4.2h-7.6l-1.1-4.2c-1.2-.4-2.3-1-3.3-1.8l-4.1 1.6-3.8-3.8 1.6-4.1c-.8-1-1.4-2.1-1.8-3.3L6.5 27.8v-7.6l4.2-1.1c.4-1.2 1-2.3 1.8-3.3l-1.6-4.1 3.8-3.8 4.1 1.6c1-.8 2.1-1.4 3.3-1.8z"/>
+            <circle cx="24" cy="24" r="6.2" fill="#fff6e4"/>
+          </svg>
+        </span>
+        <span data-i18n="splashHintAfterGear">for settings. Triple tap</span>
+        <span class="splash-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path d="M36 16a14 14 0 1 0 3 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M36 8v12H24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span data-i18n="splashHintAfterReset">to reset,</span>
+        <span class="splash-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path d="M8 18h8l10-8v28L16 30H8z" fill="currentColor"/>
+            <path d="M32 16c3 3 3 13 0 16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M37 12c6 6 6 18 0 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span data-i18n="splashHintAfterSound">for sound.</span>
+      </p>
+      <p class="splash-lang">
+        <span data-i18n="splashLang">Kieli / Language:</span>
+        <span class="splash-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path fill="currentColor" d="M20.2 6.5h7.6l1.1 4.2c1.2.4 2.3 1 3.3 1.8l4.1-1.6 3.8 3.8-1.6 4.1c.8 1 1.4 2.1 1.8 3.3l4.2 1.1v7.6l-4.2 1.1c-.4 1.2-1 2.3-1.8 3.3l1.6 4.1-3.8 3.8-4.1-1.6c-1 .8-2.1 1.4-3.3 1.8l-1.1 4.2h-7.6l-1.1-4.2c-1.2-.4-2.3-1-3.3-1.8l-4.1 1.6-3.8-3.8 1.6-4.1c-.8-1-1.4-2.1-1.8-3.3L6.5 27.8v-7.6l4.2-1.1c.4-1.2 1-2.3 1.8-3.3l-1.6-4.1 3.8-3.8 4.1 1.6c1-.8 2.1-1.4 3.3-1.8z"/>
+            <circle cx="24" cy="24" r="6.2" fill="#fff6e4"/>
+          </svg>
+        </span>
+      </p>
+      <label class="splash-skip">
+        <input type="checkbox" id="splashHide">
+        <span data-i18n="splashDontShow">Don't show again</span>
+      </label>
+    </div>
+  </div>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("taptitaptap-parent");
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed.showTips === false) {
+          var splash = document.getElementById("splash");
+          if (splash) {
+            splash.hidden = true;
+            splash.classList.add("is-done");
+          }
+        }
+      } catch (err) {}
+    })();
+  </script>
+
   <div class="scene" id="scene">
     <img class="meadow meadow-landscape" id="bgLand" src="assets/img/meadow.jpg" alt="">
     <img class="meadow meadow-portrait" id="bgPort" src="assets/img/meadow-portrait.jpg" alt="">
@@ -19,19 +99,21 @@
     <div class="night-layer" id="nightLayer" hidden>
       <div class="night-tint"></div>
       <div class="stars" id="stars"></div>
-      <button type="button" class="moon-btn" id="moonBtn" aria-label="Moon">
+      <button type="button" class="moon-btn" id="moonBtn" aria-label="Moon" data-i18n-aria="moon">
         <span class="moon-face"></span>
       </button>
     </div>
     <div class="sleep-layer" id="sleepLayer" hidden>
       <div class="sleep-moon" aria-hidden="true"></div>
+      <p class="sleep-title" data-i18n="sleepTitle">Time to rest</p>
+      <p class="sleep-hint" data-i18n="sleepHint">Grown-ups: triple tap the gear to keep playing.</p>
     </div>
 
     <header class="topbar">
       <h1 class="brand">Taptitaptap</h1>
-      <div class="themes" id="themeBar" role="toolbar" aria-label="Themes"></div>
+      <div class="themes" id="themeBar" role="toolbar" aria-label="Themes" data-i18n-aria="themes"></div>
       <div class="controls">
-        <button type="button" class="icon-btn adult-btn" id="soundBtn" aria-pressed="true" aria-label="Sound on" title="Sound on">
+        <button type="button" class="icon-btn adult-btn" id="soundBtn" aria-pressed="true" aria-label="Sound on" title="Triple tap to turn sound on or off" data-i18n-title="soundHint">
           <svg class="icon icon-sound-on" viewBox="0 0 48 48" aria-hidden="true">
             <path d="M8 18h8l10-8v28L16 30H8z" fill="currentColor"/>
             <path d="M32 16c3 3 3 13 0 16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
@@ -42,13 +124,13 @@
             <path d="M31 18l12 12M43 18L31 30" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
           </svg>
         </button>
-        <button type="button" class="icon-btn adult-btn" id="resetBtn" aria-label="Reset" title="Reset">
+        <button type="button" class="icon-btn adult-btn" id="resetBtn" aria-label="Reset" title="Triple tap to reset" data-i18n-aria="reset" data-i18n-title="resetHint">
           <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
             <path d="M36 16a14 14 0 1 0 3 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
             <path d="M36 8v12H24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <button type="button" class="icon-btn adult-btn" id="fullBtn" aria-label="Fullscreen" title="Fullscreen">
+        <button type="button" class="icon-btn adult-btn" id="fullBtn" aria-label="Fullscreen" title="Triple tap for fullscreen" data-i18n-aria="fullscreen" data-i18n-title="fullscreenHint">
           <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
             <path d="M10 18V10h8M30 10h8v8M38 30v8h-8M18 38h-8v-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -56,13 +138,13 @@
       </div>
     </header>
 
-    <main class="yard" id="yard" aria-label="Play area"></main>
-    <canvas class="draw-canvas" id="drawCanvas" aria-label="Drawing board" hidden></canvas>
-    <div class="draw-palette" id="drawPalette" role="toolbar" aria-label="Drawing colors" hidden></div>
+    <main class="yard" id="yard" aria-label="Play area" data-i18n-aria="playArea"></main>
+    <canvas class="draw-canvas" id="drawCanvas" aria-label="Drawing board" data-i18n-aria="drawingBoard" hidden></canvas>
+    <div class="draw-palette" id="drawPalette" role="toolbar" aria-label="Drawing colors" data-i18n-aria="drawingColors" hidden></div>
     <div class="bubble-layer" id="bubbles"></div>
     <div class="fx-layer" id="fx" aria-hidden="true"></div>
 
-    <button type="button" class="gear-btn adult-btn" id="gearBtn" aria-label="Parent settings" title="Parent settings">
+    <button type="button" class="gear-btn adult-btn" id="gearBtn" aria-label="Parent settings" title="Triple tap for parent settings" data-i18n-aria="parentSettings" data-i18n-title="parentHint">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <path fill="currentColor" d="M20.2 6.5h7.6l1.1 4.2c1.2.4 2.3 1 3.3 1.8l4.1-1.6 3.8 3.8-1.6 4.1c.8 1 1.4 2.1 1.8 3.3l4.2 1.1v7.6l-4.2 1.1c-.4 1.2-1 2.3-1.8 3.3l1.6 4.1-3.8 3.8-4.1-1.6c-1 .8-2.1 1.4-3.3 1.8l-1.1 4.2h-7.6l-1.1-4.2c-1.2-.4-2.3-1-3.3-1.8l-4.1 1.6-3.8-3.8 1.6-4.1c-.8-1-1.4-2.1-1.8-3.3L6.5 27.8v-7.6l4.2-1.1c.4-1.2 1-2.3 1.8-3.3l-1.6-4.1 3.8-3.8 4.1 1.6c1-.8 2.1-1.4 3.3-1.8z"/>
         <circle cx="24" cy="24" r="6.2" fill="#fff6e4"/>
@@ -71,40 +153,50 @@
 
     <div class="parent-panel" id="parentPanel" hidden>
       <div class="parent-card" role="dialog" aria-labelledby="parentTitle">
-        <h2 id="parentTitle">Parent settings</h2>
-        <label class="parent-row">Spoken words
-          <select id="setWords">
+        <h2 id="parentTitle" data-i18n="parentSettings">Parent settings</h2>
+        <label class="parent-row"><span data-i18n="language">Language / Kieli</span>
+          <select id="setLang">
             <option value="en">English</option>
-            <option value="fi">Finnish</option>
-            <option value="off">Off</option>
+            <option value="fi">Suomi</option>
           </select>
         </label>
-        <label class="parent-row"><input type="checkbox" id="setBurp"> Burp and fart sounds</label>
-        <label class="parent-row"><input type="checkbox" id="setGentle"> Gentle mode</label>
-        <label class="parent-row"><input type="checkbox" id="setPalette"> Drawing palette visible</label>
-        <label class="parent-row"><input type="checkbox" id="setBubbles"> Soap bubbles</label>
-        <label class="parent-row">Play timer
+        <label class="parent-row"><span data-i18n="spokenWords">Spoken words</span>
+          <select id="setWords">
+            <option value="en" data-i18n="langEn">English</option>
+            <option value="fi" data-i18n="langFi">Suomi</option>
+            <option value="off" data-i18n="wordsOff">Off</option>
+          </select>
+        </label>
+        <label class="parent-row"><input type="checkbox" id="setBurp"> <span data-i18n="burpFart">Burp and fart sounds</span></label>
+        <label class="parent-row"><input type="checkbox" id="setGentle"> <span data-i18n="gentle">Gentle mode</span></label>
+        <p class="parent-help" data-i18n="gentleHelp">Vehicles get muddy instead of catching fire, the fire truck washes them, and eaten dinosaurs pop back out.</p>
+        <label class="parent-row"><input type="checkbox" id="setPalette"> <span data-i18n="palette">Drawing palette visible</span></label>
+        <label class="parent-row"><input type="checkbox" id="setBubbles"> <span data-i18n="bubbles">Soap bubbles</span></label>
+        <label class="parent-row"><span data-i18n="playTimer">Play timer</span>
           <select id="setTimer">
-            <option value="0">Off</option>
-            <option value="10">10 min</option>
-            <option value="20">20 min</option>
-            <option value="30">30 min</option>
+            <option value="0" data-i18n="timerOff">Off</option>
+            <option value="10" data-i18n="timer10">10 min</option>
+            <option value="20" data-i18n="timer20">20 min</option>
+            <option value="30" data-i18n="timer30">30 min</option>
           </select>
         </label>
+        <label class="parent-row"><input type="checkbox" id="setTips"> <span data-i18n="showTips">Show tips on startup</span></label>
         <div class="parent-android" id="androidPinRow" hidden>
-          <button type="button" class="parent-btn" id="pinBtn">Pin screen</button>
-          <button type="button" class="parent-btn" id="unpinBtn">Unpin</button>
+          <button type="button" class="parent-btn" id="pinBtn" data-i18n="pinScreen">Pin screen</button>
+          <button type="button" class="parent-btn" id="unpinBtn" data-i18n="unpin">Unpin</button>
         </div>
-        <p class="parent-credits"><a href="credits.html">Credits</a></p>
-        <button type="button" class="parent-btn parent-close" id="parentClose">Close</button>
+        <p class="parent-credits"><a href="credits.html" data-i18n="credits">Credits</a></p>
+        <button type="button" class="parent-btn parent-close" id="parentClose" data-i18n="close">Close</button>
       </div>
     </div>
   </div>
+  <script src="js/i18n.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/parent.js"></script>
   <script src="js/draw.js"></script>
   <script src="js/world.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/splash.js"></script>
 </body>
 </html>

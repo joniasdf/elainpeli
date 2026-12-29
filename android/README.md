@@ -29,9 +29,10 @@ The signed file is written to `android/dist/Taptitaptap.apk`.
 
 - Package name: `fi.rapanen.elainpiha`
 - Launcher name: Taptitaptap
-- Version: 1.3.0 (`versionCode` 7)
+- Version: 1.4.0 (`versionCode` 8)
 - The game loads from `file:///android_asset/www/index.html`
 - Audio still starts from the child's tap
 - The back button does not leave the game
-- Parent settings can call screen pinning (`Pin screen` / `Unpin`) with no extra permission
-- Source links on the credits page stay inside the app until a parent confirms a dialog. The web credits page is unchanged.
+- Parent settings can call screen pinning (`Pin screen` / `Unpin`, or `Kiinnitä näyttö` / `Vapauta näyttö`) with no extra permission
+- The launch screen uses the same sky colour as the web splash so the WebView does not flash white
+- Source links on the credits page stay inside the app until a parent confirms a dialog. The dialog follows the language chosen in parent settings. The web credits page is unchanged.

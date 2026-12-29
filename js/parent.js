@@ -3,13 +3,17 @@
 
   var STORAGE_KEY = "taptitaptap-parent";
   var TRIPLE_MS = 800;
+  var i18n = window.TaptitaptapI18n;
   var DEFAULTS = {
+    lang: i18n && i18n.browserDefault ? i18n.browserDefault() : "en",
     words: "en",
+    wordsExplicit: false,
     burpFart: true,
     gentle: false,
     palette: false,
     bubbles: true,
-    timerMin: 0
+    timerMin: 0,
+    showTips: true
   };
 
   var settings = loadSettings();
@@ -21,27 +25,51 @@
   var sleepLayer = null;
   var listeners = [];
 
+  function browserLang() {
+    return i18n && i18n.browserDefault ? i18n.browserDefault() : "en";
+  }
+
   function loadSettings() {
     var next = {
+      lang: DEFAULTS.lang,
       words: DEFAULTS.words,
+      wordsExplicit: DEFAULTS.wordsExplicit,
       burpFart: DEFAULTS.burpFart,
       gentle: DEFAULTS.gentle,
       palette: DEFAULTS.palette,
       bubbles: DEFAULTS.bubbles,
-      timerMin: DEFAULTS.timerMin
+      timerMin: DEFAULTS.timerMin,
+      showTips: DEFAULTS.showTips
     };
+    var hadSaved = false;
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return next;
+      if (!raw) {
+        next.lang = browserLang();
+        next.words = next.lang;
+        return next;
+      }
+      hadSaved = true;
       var parsed = JSON.parse(raw);
+      if (parsed.lang === "en" || parsed.lang === "fi") next.lang = parsed.lang;
+      else next.lang = "en";
       if (parsed.words === "en" || parsed.words === "fi" || parsed.words === "off") next.words = parsed.words;
+      if (typeof parsed.wordsExplicit === "boolean") next.wordsExplicit = parsed.wordsExplicit;
+      else if (parsed.words === "en" || parsed.words === "fi" || parsed.words === "off") next.wordsExplicit = true;
       if (typeof parsed.burpFart === "boolean") next.burpFart = parsed.burpFart;
       if (typeof parsed.gentle === "boolean") next.gentle = parsed.gentle;
       if (typeof parsed.palette === "boolean") next.palette = parsed.palette;
       if (typeof parsed.bubbles === "boolean") next.bubbles = parsed.bubbles;
+      if (typeof parsed.showTips === "boolean") next.showTips = parsed.showTips;
       var timer = Number(parsed.timerMin);
       if (timer === 0 || timer === 10 || timer === 20 || timer === 30) next.timerMin = timer;
     } catch (err) {}
+    if (!hadSaved) {
+      next.lang = browserLang();
+      next.words = next.lang;
+    } else if (!next.wordsExplicit && next.words !== "off") {
+      next.words = next.lang;
+    }
     return next;
   }
 
@@ -57,6 +85,11 @@
 
   function isAndroidApp() {
     return !!(window.TaptitaptapAndroid && window.TaptitaptapAndroid.pinScreen);
+  }
+
+  function applyLanguage() {
+    if (i18n && i18n.setLang) i18n.setLang(settings.lang);
+    else if (i18n && i18n.apply) i18n.apply();
   }
 
   function ensureDots(el) {
@@ -105,31 +138,59 @@
   }
 
   function fillForm() {
+    var langEl = document.getElementById("setLang");
+    if (langEl) langEl.value = settings.lang;
     document.getElementById("setWords").value = settings.words;
     document.getElementById("setBurp").checked = settings.burpFart;
     document.getElementById("setGentle").checked = settings.gentle;
     document.getElementById("setPalette").checked = settings.palette;
     document.getElementById("setBubbles").checked = settings.bubbles;
     document.getElementById("setTimer").value = String(settings.timerMin);
+    var tips = document.getElementById("setTips");
+    if (tips) tips.checked = settings.showTips;
     var pinRow = document.getElementById("androidPinRow");
     if (pinRow) pinRow.hidden = !isAndroidApp();
   }
 
-  function readForm() {
-    settings.words = document.getElementById("setWords").value;
+  function readForm(event) {
+    var prevLang = settings.lang;
+    var langEl = document.getElementById("setLang");
+    if (langEl) settings.lang = langEl.value === "fi" ? "fi" : "en";
+    var wordsEl = document.getElementById("setWords");
+    var nextWords = wordsEl.value;
+    if (event && event.target && event.target.id === "setWords") {
+      settings.words = nextWords;
+      settings.wordsExplicit = true;
+    } else if (settings.lang !== prevLang && !settings.wordsExplicit) {
+      settings.words = settings.lang;
+    } else {
+      settings.words = nextWords;
+    }
     settings.burpFart = document.getElementById("setBurp").checked;
     settings.gentle = document.getElementById("setGentle").checked;
     settings.palette = document.getElementById("setPalette").checked;
     settings.bubbles = document.getElementById("setBubbles").checked;
     settings.timerMin = Number(document.getElementById("setTimer").value) || 0;
+    var tips = document.getElementById("setTips");
+    if (tips) settings.showTips = tips.checked;
     saveSettings();
+    applyLanguage();
+    fillForm();
     emit();
     restartTimer();
+  }
+
+  function setShowTips(on) {
+    settings.showTips = !!on;
+    saveSettings();
+    fillForm();
+    emit();
   }
 
   function openPanel() {
     if (!panel) return;
     fillForm();
+    applyLanguage();
     panel.hidden = false;
   }
 
@@ -191,7 +252,7 @@
       if (window.Taptitaptap && window.Taptitaptap.toggleFullscreen) window.Taptitaptap.toggleFullscreen();
     });
 
-    ["setWords", "setBurp", "setGentle", "setPalette", "setBubbles", "setTimer"].forEach(function (id) {
+    ["setLang", "setWords", "setBurp", "setGentle", "setPalette", "setBubbles", "setTimer", "setTips"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener("change", readForm);
     });
@@ -214,7 +275,9 @@
         if (isAndroidApp()) window.TaptitaptapAndroid.unpinScreen();
       });
     }
+    applyLanguage();
     fillForm();
+    saveSettings();
   }
 
   window.TaptitaptapParent = {
@@ -228,7 +291,8 @@
     continuePlay: continuePlay,
     openPanel: openPanel,
     closePanel: closePanel,
-    isAndroidApp: isAndroidApp
+    isAndroidApp: isAndroidApp,
+    setShowTips: setShowTips
   };
 
   if (document.readyState === "loading") {

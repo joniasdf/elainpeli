@@ -2,7 +2,7 @@
 
 A calm browser game for toddlers. Tap a character to hear its sound and see it move. Drag characters with a finger or mouse. There is no score or goal.
 
-Taptitaptap 1.3.0 adds a child lock, spoken object names, bigger tap areas, interactive backgrounds, peek-a-boo covers, easier drawing, soap bubbles, and a parent settings panel. The six object worlds, drawing boards, crash and fire play, dinosaur chomp, and cute hugs stay as they were. Gentle mode is off by default, so fire and dinosaur eating behave as before.
+Taptitaptap 1.4.0 adds Finnish as a parent-settings language and a startup splash with grown-up hints. Version 1.3.0 added a child lock, spoken object names, bigger tap areas, interactive backgrounds, peek-a-boo covers, easier drawing, soap bubbles, and a parent settings panel. The six object worlds, drawing boards, crash and fire play, dinosaur chomp, and cute hugs stay as they were. Gentle mode is off by default, so fire and dinosaur eating behave as before.
 
 ## Play
 
@@ -20,18 +20,24 @@ Taptitaptap 1.3.0 adds a child lock, spoken object names, bigger tap areas, inte
 
 ## Grown-up controls
 
+On startup the splash screen tells grown-ups to triple-tap the gear for settings, the reset button to start over, and the speaker for sound. A tap dismisses the splash. **Don't show again** hides later splashes; **Show tips on startup** in parent settings turns them back on.
+
 Reset, sound, fullscreen, and the gear use a child lock. Tap the same button three times within about a second. One or two taps only wiggle the button and show small dots.
 
 The gear in the lower-left corner opens parent settings:
 
-- Spoken words: English, Finnish, or Off
+- Language / Kieli: English or Suomi
+- Spoken words: English, Suomi, or Off. Until a grown-up changes this setting, spoken words follow the interface language.
 - Burp and fart sounds on or off
 - Gentle mode: vehicles get muddy instead of catching fire, the fire truck washes them, and eaten dinosaurs pop back out
 - Drawing palette visible
 - Soap bubbles on or off
 - Play timer: off, 10, 20, or 30 minutes. When time is up the scene turns to night. Triple-tap the gear to continue.
+- Show tips on startup
 - Pin screen / Unpin in the Android app
 - Credits
+
+The default interface language is English, unless the browser language starts with `fi` and no language has been saved yet.
 
 ## Publish
 
@@ -52,12 +58,14 @@ The game plays files in `assets/audio/*.mp3` and spoken names in `assets/audio/w
 - `index.html` game
 - `credits.html` sound sources
 - `css/game.css`
+- `js/i18n.js`
 - `js/sprites.js`
 - `js/themes.js`
 - `js/parent.js`
 - `js/draw.js`
 - `js/world.js`
 - `js/game.js`
+- `js/splash.js`
 - `assets/img/` backgrounds and character stills
 - `assets/anim/` transparent animation sheets
 - `assets/audio/` character sounds

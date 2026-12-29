@@ -98,6 +98,11 @@
     }
   };
 
+  function uiText(key, fallback) {
+    if (window.TaptitaptapI18n && window.TaptitaptapI18n.t) return window.TaptitaptapI18n.t(key);
+    return fallback || key;
+  }
+
   function portrait() {
     return window.innerHeight >= window.innerWidth;
   }
@@ -329,6 +334,8 @@
       btn.type = "button";
       btn.className = "hotspot hotspot-" + spec.kind;
       btn.setAttribute("data-hotspot", spec.id);
+      btn.setAttribute("aria-label", uiText(spec.id, spec.id));
+      btn.setAttribute("title", uiText(spec.id, spec.id));
       btn.innerHTML = spec.html;
       if (spec.kind === "light") btn.setAttribute("data-light", "red");
       place(btn, spec);
@@ -341,6 +348,8 @@
       cover.type = "button";
       cover.className = "peek-cover peek-" + spec.kind;
       cover.setAttribute("data-peek", spec.id);
+      cover.setAttribute("aria-label", uiText(spec.id, spec.id));
+      cover.setAttribute("title", uiText(spec.id, spec.id));
       cover.innerHTML = spec.html;
       place(cover, spec);
       bindCover(cover, spec);
@@ -351,6 +360,7 @@
       animal.className = "peek-animal";
       animal.setAttribute("data-peek", spec.id);
       animal.setAttribute("data-id", spec.hide);
+      animal.setAttribute("aria-label", uiText(spec.hide, spec.hide));
       animal.hidden = true;
       animal.innerHTML = '<img src="assets/img/' + spec.hide + '.png" alt="">';
       place(animal, spec);
@@ -408,6 +418,7 @@
     var node = document.createElement("button");
     node.type = "button";
     node.className = "soap-bubble";
+    node.setAttribute("aria-label", uiText("bubble", "Soap bubble"));
     var size = 34 + Math.random() * 28;
     node.style.width = size + "px";
     node.style.height = size + "px";
@@ -485,6 +496,33 @@
     isNight: function () { return night; },
     spawnBubbles: spawnBurst,
     popBubble: popBubble,
+    applyLabels: function () {
+      if (!world) return;
+      var conf = THEMES[currentTheme];
+      if (!conf) return;
+      conf.hotspots.forEach(function (spec) {
+        var el = world.querySelector('[data-hotspot="' + spec.id + '"]');
+        if (!el) return;
+        el.setAttribute("aria-label", uiText(spec.id, spec.id));
+        el.setAttribute("title", uiText(spec.id, spec.id));
+      });
+      conf.peeks.forEach(function (spec) {
+        var cover = world.querySelector('.peek-cover[data-peek="' + spec.id + '"]');
+        var animal = world.querySelector('.peek-animal[data-peek="' + spec.id + '"]');
+        if (cover) {
+          cover.setAttribute("aria-label", uiText(spec.id, spec.id));
+          cover.setAttribute("title", uiText(spec.id, spec.id));
+        }
+        if (animal) animal.setAttribute("aria-label", uiText(spec.hide, spec.hide));
+      });
+      if (bubblesEl) {
+        var nodes = bubblesEl.querySelectorAll(".soap-bubble");
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].setAttribute("aria-label", uiText("bubble", "Soap bubble"));
+        }
+      }
+      if (moonBtn) moonBtn.setAttribute("aria-label", uiText("moon", "Moon"));
+    },
     openPeek: function (id) {
       var conf = THEMES[currentTheme];
       if (!conf) return false;

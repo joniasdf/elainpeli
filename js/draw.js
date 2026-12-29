@@ -319,8 +319,9 @@
       btn.type = "button";
       btn.className = "draw-swatch";
       btn.setAttribute("data-color", swatch.id);
-      btn.setAttribute("aria-label", swatch.label);
-      btn.setAttribute("title", swatch.label);
+      var swatchLabel = window.TaptitaptapI18n && window.TaptitaptapI18n.colorLabel ? window.TaptitaptapI18n.colorLabel(swatch.id) : swatch.label;
+      btn.setAttribute("aria-label", swatchLabel);
+      btn.setAttribute("title", swatchLabel);
       btn.setAttribute("aria-pressed", "false");
       btn.style.setProperty("--swatch", swatch.color);
       btn.addEventListener("click", function () {
@@ -335,8 +336,9 @@
     rainbow.type = "button";
     rainbow.className = "draw-swatch is-rainbow";
     rainbow.setAttribute("data-color", "rainbow");
-    rainbow.setAttribute("aria-label", "Rainbow");
-    rainbow.setAttribute("title", "Rainbow");
+    var rainbowLabel = window.TaptitaptapI18n && window.TaptitaptapI18n.colorLabel ? window.TaptitaptapI18n.colorLabel("rainbow") : "Rainbow";
+    rainbow.setAttribute("aria-label", rainbowLabel);
+    rainbow.setAttribute("title", rainbowLabel);
     rainbow.setAttribute("aria-pressed", "false");
     rainbow.addEventListener("click", function () {
       unlockAudio();
