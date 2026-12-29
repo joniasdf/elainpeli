@@ -4,7 +4,11 @@ Taptitaptap plays only the separate MP3 files in `assets/audio/`. Animation vide
 
 Clips were trimmed, converted to mono, and loudness-normalized. CC0 and public-domain recordings may be redistributed; credit is not required, and is listed here anyway.
 
-Playful crash, water, chomp, kiss, and drop sounds are generated in the browser with the Web Audio API. They do not use extra audio files.
+Playful crash, water, chomp, kiss, drop, rain, bubble, and drawing sounds are generated in the browser with the Web Audio API. They do not use extra audio files.
+
+## Spoken names
+
+English names use the Piper `en_US-ljspeech-medium` voice. The LJ Speech dataset is public domain: https://keithito.com/LJ-Speech-Dataset/. Finnish names use the Piper `fi_FI-harri-medium` voice. That model card lists the Finnish single-speaker dataset as CC0: https://www.kaggle.com/bryanpark/finnish-single-speaker-speech-dataset. Piper itself is MIT licensed. Clips were generated offline, trimmed, converted to mono, and loudness-normalized. Files live in `assets/audio/words/en/` and `assets/audio/words/fi/`.
 
 ## Farm
 

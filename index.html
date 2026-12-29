@@ -15,11 +15,23 @@
     <img class="meadow meadow-landscape" id="bgLand" src="assets/img/meadow.jpg" alt="">
     <img class="meadow meadow-portrait" id="bgPort" src="assets/img/meadow-portrait.jpg" alt="">
 
+    <div class="world-layer" id="world" aria-hidden="true"></div>
+    <div class="night-layer" id="nightLayer" hidden>
+      <div class="night-tint"></div>
+      <div class="stars" id="stars"></div>
+      <button type="button" class="moon-btn" id="moonBtn" aria-label="Moon">
+        <span class="moon-face"></span>
+      </button>
+    </div>
+    <div class="sleep-layer" id="sleepLayer" hidden>
+      <div class="sleep-moon" aria-hidden="true"></div>
+    </div>
+
     <header class="topbar">
       <h1 class="brand">Taptitaptap</h1>
       <div class="themes" id="themeBar" role="toolbar" aria-label="Themes"></div>
       <div class="controls">
-        <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Sound on" title="Sound on">
+        <button type="button" class="icon-btn adult-btn" id="soundBtn" aria-pressed="true" aria-label="Sound on" title="Sound on">
           <svg class="icon icon-sound-on" viewBox="0 0 48 48" aria-hidden="true">
             <path d="M8 18h8l10-8v28L16 30H8z" fill="currentColor"/>
             <path d="M32 16c3 3 3 13 0 16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
@@ -30,13 +42,13 @@
             <path d="M31 18l12 12M43 18L31 30" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
           </svg>
         </button>
-        <button type="button" class="icon-btn" id="resetBtn" aria-label="Reset" title="Reset">
+        <button type="button" class="icon-btn adult-btn" id="resetBtn" aria-label="Reset" title="Reset">
           <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
             <path d="M36 16a14 14 0 1 0 3 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
             <path d="M36 8v12H24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <button type="button" class="icon-btn" id="fullBtn" aria-label="Fullscreen" title="Fullscreen">
+        <button type="button" class="icon-btn adult-btn" id="fullBtn" aria-label="Fullscreen" title="Fullscreen">
           <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
             <path d="M10 18V10h8M30 10h8v8M38 30v8h-8M18 38h-8v-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -47,13 +59,52 @@
     <main class="yard" id="yard" aria-label="Play area"></main>
     <canvas class="draw-canvas" id="drawCanvas" aria-label="Drawing board" hidden></canvas>
     <div class="draw-palette" id="drawPalette" role="toolbar" aria-label="Drawing colors" hidden></div>
+    <div class="bubble-layer" id="bubbles"></div>
     <div class="fx-layer" id="fx" aria-hidden="true"></div>
 
-    <p class="parent-note"><a href="credits.html">Credits</a></p>
+    <button type="button" class="gear-btn adult-btn" id="gearBtn" aria-label="Parent settings" title="Parent settings">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="currentColor" d="M20.2 6.5h7.6l1.1 4.2c1.2.4 2.3 1 3.3 1.8l4.1-1.6 3.8 3.8-1.6 4.1c.8 1 1.4 2.1 1.8 3.3l4.2 1.1v7.6l-4.2 1.1c-.4 1.2-1 2.3-1.8 3.3l1.6 4.1-3.8 3.8-4.1-1.6c-1 .8-2.1 1.4-3.3 1.8l-1.1 4.2h-7.6l-1.1-4.2c-1.2-.4-2.3-1-3.3-1.8l-4.1 1.6-3.8-3.8 1.6-4.1c-.8-1-1.4-2.1-1.8-3.3L6.5 27.8v-7.6l4.2-1.1c.4-1.2 1-2.3 1.8-3.3l-1.6-4.1 3.8-3.8 4.1 1.6c1-.8 2.1-1.4 3.3-1.8z"/>
+        <circle cx="24" cy="24" r="6.2" fill="#fff6e4"/>
+      </svg>
+    </button>
+
+    <div class="parent-panel" id="parentPanel" hidden>
+      <div class="parent-card" role="dialog" aria-labelledby="parentTitle">
+        <h2 id="parentTitle">Parent settings</h2>
+        <label class="parent-row">Spoken words
+          <select id="setWords">
+            <option value="en">English</option>
+            <option value="fi">Finnish</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <label class="parent-row"><input type="checkbox" id="setBurp"> Burp and fart sounds</label>
+        <label class="parent-row"><input type="checkbox" id="setGentle"> Gentle mode</label>
+        <label class="parent-row"><input type="checkbox" id="setPalette"> Drawing palette visible</label>
+        <label class="parent-row"><input type="checkbox" id="setBubbles"> Soap bubbles</label>
+        <label class="parent-row">Play timer
+          <select id="setTimer">
+            <option value="0">Off</option>
+            <option value="10">10 min</option>
+            <option value="20">20 min</option>
+            <option value="30">30 min</option>
+          </select>
+        </label>
+        <div class="parent-android" id="androidPinRow" hidden>
+          <button type="button" class="parent-btn" id="pinBtn">Pin screen</button>
+          <button type="button" class="parent-btn" id="unpinBtn">Unpin</button>
+        </div>
+        <p class="parent-credits"><a href="credits.html">Credits</a></p>
+        <button type="button" class="parent-btn parent-close" id="parentClose">Close</button>
+      </div>
+    </div>
   </div>
   <script src="js/sprites.js"></script>
   <script src="js/themes.js"></script>
+  <script src="js/parent.js"></script>
   <script src="js/draw.js"></script>
+  <script src="js/world.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

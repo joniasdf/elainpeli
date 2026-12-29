@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -97,6 +98,7 @@ public class MainActivity extends Activity {
         webView.setLongClickable(false);
         webView.setHapticFeedbackEnabled(false);
         webView.setOnLongClickListener(v -> true);
+        webView.addJavascriptInterface(new ScreenPinBridge(), "TaptitaptapAndroid");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -224,9 +226,34 @@ public class MainActivity extends Activity {
         }
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
-            return;
         }
-        super.onBackPressed();
+    }
+
+    private class ScreenPinBridge {
+        @JavascriptInterface
+        public void pinScreen() {
+            runOnUiThread(() -> {
+                try {
+                    startLockTask();
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void unpinScreen() {
+            runOnUiThread(() -> {
+                try {
+                    stopLockTask();
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isAndroidApp() {
+            return true;
+        }
     }
 
     @Override

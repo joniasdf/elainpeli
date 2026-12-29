@@ -20,12 +20,18 @@
   var audioUnlocked = false;
   var audioCtx = null;
   var currentAudio = null;
+  var currentWord = null;
+  var soundGeneration = 0;
   var currentThemeId = "farm";
   var themeCache = {};
   var players = {};
   var objects = [];
   var drags = {};
-  var DRAG_THRESHOLD = 12;
+  var DRAG_THRESHOLD = 24;
+  var HIT_SCALE = 1.32;
+  var parentApi = window.TaptitaptapParent;
+  var worldApi = window.TaptitaptapWorld;
+  var gentleReturnTimers = [];
   var extinguishTimers = [];
   var eatTimers = [];
   var eatFrames = [];
@@ -73,7 +79,7 @@
   }
 
   function tone(freq, duration, type, gainValue, slideTo) {
-    if (!soundOn) return;
+    if (!soundOn || isSleeping()) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
     var osc = ctx.createOscillator();
@@ -90,7 +96,7 @@
   }
 
   function noiseBurst(duration, gainValue, filterFreq) {
-    if (!soundOn) return;
+    if (!soundOn || isSleeping()) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
     var length = Math.floor(ctx.sampleRate * duration);
@@ -129,7 +135,7 @@
   }
 
   function playChompBite(when, pitch) {
-    if (!soundOn) return;
+    if (!soundOn || isSleeping()) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
     var now = ctx.currentTime + (when || 0);
@@ -165,7 +171,7 @@
   }
 
   function playGulpSound(when) {
-    if (!soundOn) return;
+    if (!soundOn || isSleeping()) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
     var now = ctx.currentTime + (when || 0);
@@ -205,7 +211,7 @@
   }
 
   function playBurpSound() {
-    if (!soundOn) return;
+    if (!soundOn || isSleeping() || parentSetting("burpFart") === false) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
     var now = ctx.currentTime;
@@ -265,7 +271,7 @@
   }
 
   function playFartSound() {
-    if (!soundOn) return;
+    if (!soundOn || isSleeping() || parentSetting("burpFart") === false) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
     var now = ctx.currentTime;
@@ -334,30 +340,76 @@
     tone(420, 0.12, "sine", 0.08, 180);
   }
 
+  function parentSetting(key) {
+    return parentApi && parentApi.get ? parentApi.get(key) : null;
+  }
+
+  function isSleeping() {
+    return !!(parentApi && parentApi.isSleeping && parentApi.isSleeping());
+  }
+
+  function isDragging() {
+    for (var id in drags) {
+      if (drags[id] && drags[id].dragging) return true;
+    }
+    return false;
+  }
+
+  function stopWord() {
+    if (!currentWord) return;
+    currentWord.pause();
+    currentWord.currentTime = 0;
+    currentWord = null;
+  }
+
+  function playWord(id) {
+    var lang = parentSetting("words");
+    if (!soundOn || isSleeping() || !lang || lang === "off") return;
+    stopWord();
+    var audio = new Audio("assets/audio/words/" + lang + "/" + id + ".mp3");
+    audio.preload = "auto";
+    currentWord = audio;
+    var playPromise = audio.play();
+    if (playPromise && playPromise.catch) playPromise.catch(function () {});
+  }
+
   function playSound(id) {
-    if (!soundOn) return;
+    if (!soundOn || isSleeping()) return;
+    stopWord();
     if (currentAudio) {
       currentAudio.pause();
       currentAudio.currentTime = 0;
+      currentAudio.onended = null;
     }
     var audio = new Audio("assets/audio/" + id + ".mp3");
     audio.preload = "auto";
     currentAudio = audio;
+    soundGeneration += 1;
+    var gen = soundGeneration;
+    var playedWord = false;
+    function afterSound() {
+      if (playedWord || gen !== soundGeneration) return;
+      playedWord = true;
+      playWord(id);
+    }
+    audio.onended = afterSound;
     var playPromise = audio.play();
-    if (playPromise && playPromise.catch) playPromise.catch(function () {});
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(function () { afterSound(); });
+    }
+    setTimeout(afterSound, 4200);
+  }
+
+  function playObject(id) {
+    playSound(id);
   }
 
   function playArea() {
     var width = window.innerWidth;
     var height = window.innerHeight;
     var topbar = document.querySelector(".topbar");
-    var note = document.querySelector(".parent-note");
     var topLimit = (topbar ? topbar.getBoundingClientRect().bottom : 64) + 8;
     var bottomLimit = height - 10;
-    if (note) {
-      var noteTop = note.getBoundingClientRect().top;
-      if (noteTop > 0) bottomLimit = Math.min(bottomLimit, noteTop - 4);
-    }
     return {
       width: width,
       height: height,
@@ -608,6 +660,28 @@
     player.burning = false;
   }
 
+  function addMud(player) {
+    if (player.mudEl) return;
+    var mud = document.createElement("span");
+    mud.className = "mud";
+    mud.innerHTML = '<span class="mud-wash"></span><span class="mud-blob mud-a"></span><span class="mud-blob mud-b"></span><span class="mud-blob mud-c"></span>';
+    player.el.appendChild(mud);
+    player.mudEl = mud;
+    player.muddy = true;
+    player.el.classList.add("is-muddy");
+  }
+
+  function clearMud(player) {
+    if (player.mudEl && player.mudEl.parentNode) player.mudEl.parentNode.removeChild(player.mudEl);
+    player.mudEl = null;
+    player.muddy = false;
+    player.el.classList.remove("is-muddy");
+  }
+
+  function needsWash(player) {
+    return !!(player && (player.burning || player.muddy));
+  }
+
   function overlap(a, b, slack) {
     var dx = a.x - b.x;
     var dy = a.y - b.y;
@@ -620,7 +694,7 @@
     var close = false;
     objects.forEach(function (obj) {
       var other = players[obj.id];
-      if (!other || other === truck || other.eaten || !other.burning) return;
+      if (!other || other === truck || other.eaten || !needsWash(other)) return;
       found.push(other);
       if (overlap(truck, other, 1.35)) close = true;
     });
@@ -680,8 +754,13 @@
       b.el.classList.remove("is-crash");
     }, 450);
     separate(a, b);
-    addFire(a);
-    addFire(b);
+    if (parentSetting("gentle")) {
+      addMud(a);
+      addMud(b);
+    } else {
+      addFire(a);
+      addFire(b);
+    }
   }
 
   function sprayWater(truck, targets) {
@@ -692,6 +771,7 @@
     targets.forEach(function (target) {
       setFacing(truck, target.x >= truck.x ? "right" : "left");
       if (target.fireEl) target.fireEl.classList.add("is-out");
+      if (target.mudEl) target.mudEl.classList.add("is-out");
       var start = performance.now();
       function drip(now) {
         if (now - start > 1400) return;
@@ -710,8 +790,10 @@
       targets.forEach(function (target) {
         burstSteam(target.x, target.y - target.size * 0.2);
         clearFire(target);
+        clearMud(target);
       });
       truck.el.classList.remove("is-busy");
+      if (worldApi && worldApi.spawnBubbles) worldApi.spawnBubbles(3);
     }, 1500);
     extinguishTimers.push(timer);
   }
@@ -826,7 +908,7 @@
     if (!eater || eater.eaten) return;
     var kind = pickMealReaction();
     eater.el.classList.remove("is-tummy");
-    if (kind === "burp") {
+    if (kind === "burp" && parentSetting("burpFart") !== false) {
       playBurpSound();
       burstBurp(eater);
       eater.el.classList.add("is-burp");
@@ -835,7 +917,7 @@
       }, 900);
       return;
     }
-    if (kind === "fart") {
+    if (kind === "fart" && parentSetting("burpFart") !== false) {
       playFartSound();
       burstFart(eater);
       eater.el.classList.add("is-fart");
@@ -929,6 +1011,34 @@
     laterEat(function () {
       playMealReaction(eater);
     }, CHOMP_MS + reactionDelay);
+
+    if (!eater.belly) eater.belly = [];
+    eater.belly.push(prey.obj.id);
+    if (parentSetting("gentle")) {
+      var timer = laterEat(function () {
+        popPreyBack(eater);
+      }, 4200);
+      gentleReturnTimers.push(timer);
+    }
+  }
+
+  function popPreyBack(eater) {
+    if (!eater || !eater.belly || !eater.belly.length) return false;
+    var preyId = eater.belly.pop();
+    var prey = players[preyId];
+    if (!prey) return false;
+    prey.eaten = false;
+    prey.moved = true;
+    prey.el.classList.remove("is-eaten", "is-eaten-pop", "is-being-eaten", "is-busy");
+    prey.el.style.opacity = "";
+    prey.el.style.removeProperty("--eat-scale");
+    applyPosition(prey, eater.x + (eater.dir === "left" ? -1 : 1) * Math.max(48, eater.size * 0.55), eater.y, prey.size);
+    prey.el.classList.add("is-drop");
+    playPopSound();
+    burstStars(prey.x, prey.y);
+    playSound(prey.obj.id);
+    if (!eater.belly.length) eater.el.classList.remove("is-tummy", "is-plump");
+    return true;
   }
 
   function hugKiss(a, b) {
@@ -944,6 +1054,7 @@
     a.el.classList.add("is-busy", "is-hug");
     b.el.classList.add("is-busy", "is-hug");
     burstHearts((a.x + b.x) / 2, (a.y + b.y) / 2 - 20);
+    if (worldApi && worldApi.spawnBubbles) worldApi.spawnBubbles(3);
     setTimeout(function () {
       a.el.classList.remove("is-busy", "is-hug");
       b.el.classList.remove("is-busy", "is-hug");
@@ -961,14 +1072,14 @@
         }
       } else {
         var truck = players.firetruck;
-        if (truck && player.burning && overlap(player, truck, 1.15)) {
+        if (truck && needsWash(player) && overlap(player, truck, 1.15)) {
           sprayWater(truck, nearbyBurning(truck).length ? nearbyBurning(truck) : [player]);
           return true;
         }
       }
       var other = findDropTarget(player);
       if (!other) return false;
-      if (player.obj.id === "firetruck" && other.burning) {
+      if (player.obj.id === "firetruck" && needsWash(other)) {
         sprayWater(player, nearbyBurning(player).length ? nearbyBurning(player) : [other]);
         return true;
       }
@@ -999,9 +1110,52 @@
 
   function onTapObject(player) {
     unlockAudio();
+    if (parentSetting("gentle") && player.belly && player.belly.length) {
+      popPreyBack(player);
+      playAnim(player);
+      tapSparkles(player.x, player.y);
+      return;
+    }
     playSound(player.obj.id);
     playAnim(player);
     tapSparkles(player.x, player.y);
+  }
+
+  function nearestPlayer(x, y) {
+    var best = null;
+    var bestDist = Infinity;
+    objects.forEach(function (obj) {
+      var player = players[obj.id];
+      if (!player || player.eaten) return;
+      var radius = (player.size || 120) * 0.5 * HIT_SCALE;
+      var dx = x - player.x;
+      var dy = y - player.y;
+      var dist = dx * dx + dy * dy;
+      if (dist <= radius * radius && dist < bestDist) {
+        best = player;
+        bestDist = dist;
+      }
+    });
+    return best;
+  }
+
+  function beginDrag(event, player) {
+    event.preventDefault();
+    unlockAudio();
+    if (parentApi && parentApi.startTimerOnPlay) parentApi.startTimerOnPlay();
+    try { player.el.setPointerCapture(event.pointerId); } catch (err) {
+      try { yard.setPointerCapture(event.pointerId); } catch (err2) {}
+    }
+    drags[event.pointerId] = {
+      player: player,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      originX: player.x,
+      originY: player.y,
+      dragging: false
+    };
   }
 
   function addObject(obj, index) {
@@ -1049,6 +1203,9 @@
       eaten: false,
       burning: false,
       fireEl: null,
+      muddy: false,
+      mudEl: null,
+      belly: [],
       dragging: false,
       x: 0,
       y: 0,
@@ -1063,20 +1220,10 @@
 
     btn.addEventListener("pointerdown", function (event) {
       if (event.button != null && event.button !== 0) return;
-      if (player.eaten) return;
-      event.preventDefault();
-      unlockAudio();
-      try { btn.setPointerCapture(event.pointerId); } catch (err) {}
-      drags[event.pointerId] = {
-        player: player,
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        lastX: event.clientX,
-        originX: player.x,
-        originY: player.y,
-        dragging: false
-      };
+      if (player.eaten || isSleeping()) return;
+      var hit = nearestPlayer(event.clientX, event.clientY) || player;
+      if (hit.eaten) return;
+      beginDrag(event, hit);
     });
     return player;
   }
@@ -1095,6 +1242,8 @@
     eatGeneration += 1;
     eatTimers.forEach(function (timer) { clearTimeout(timer); });
     eatTimers = [];
+    gentleReturnTimers.forEach(function (timer) { clearTimeout(timer); });
+    gentleReturnTimers = [];
     eatFrames.forEach(function (frame) { cancelAnimationFrame(frame); });
     eatFrames = [];
     forcedMealReaction = null;
@@ -1114,10 +1263,12 @@
       if (!player) return;
       stopAnim(player);
       clearFire(player);
+      clearMud(player);
       player.eaten = false;
       player.moved = false;
       player.dragging = false;
-      player.el.classList.remove("is-eaten", "is-eaten-pop", "is-dragging", "is-busy", "is-crash", "is-chomp", "is-plump", "is-hug", "is-drop", "is-lunge", "is-tummy", "is-being-eaten", "is-burp", "is-fart", "is-happy");
+      player.belly = [];
+      player.el.classList.remove("is-eaten", "is-eaten-pop", "is-dragging", "is-busy", "is-crash", "is-chomp", "is-plump", "is-hug", "is-drop", "is-lunge", "is-tummy", "is-being-eaten", "is-burp", "is-fart", "is-happy", "is-muddy");
       player.el.style.opacity = "";
       player.el.style.removeProperty("--eat-scale");
       player.el.style.removeProperty("--lunge-x");
@@ -1126,6 +1277,7 @@
     });
     clearEffects();
     drags = {};
+    if (worldApi && worldApi.reset) worldApi.reset();
     layoutWhenReady();
   }
 
@@ -1148,6 +1300,7 @@
       objects = [];
       drags = {};
       clearEffects();
+      if (worldApi && worldApi.show) worldApi.show(theme.id);
       if (drawApi) drawApi.enter(theme.id);
       markThemeButtons(theme.id);
       return;
@@ -1161,6 +1314,7 @@
       if (players[obj.id]) yard.appendChild(players[obj.id].el);
     });
     markThemeButtons(theme.id);
+    if (worldApi && worldApi.show) worldApi.show(theme.id);
     resetThemeState();
   }
 
@@ -1228,13 +1382,52 @@
   }
 
   function onYardPointerDown(event) {
+    if (isSleeping()) return;
     if (event.target !== yard && event.target !== fx) return;
+    var hit = nearestPlayer(event.clientX, event.clientY);
+    if (hit) {
+      beginDrag(event, hit);
+      return;
+    }
     tapSparkles(event.clientX, event.clientY);
   }
 
   function isAndroidWebView() {
     var ua = navigator.userAgent || "";
     return /; wv\)/.test(ua) || /file:\/\/\/android_asset\//.test(location.href);
+  }
+
+  function toggleSound() {
+    unlockAudio();
+    soundOn = !soundOn;
+    if (!soundOn) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      }
+      stopWord();
+    }
+    try { localStorage.setItem("taptitaptap-sound", soundOn ? "on" : "off"); } catch (err) {}
+    setSoundButton();
+  }
+
+  function doReset() {
+    unlockAudio();
+    if (drawApi && drawApi.isActive()) {
+      drawApi.clear();
+      return;
+    }
+    resetThemeState();
+  }
+
+  function toggleFullscreen() {
+    var root = document.documentElement;
+    var active = document.fullscreenElement || document.webkitFullscreenElement;
+    if (active) {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else if (root.requestFullscreen) root.requestFullscreen();
+    else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
   }
 
   if (drawApi) {
@@ -1244,7 +1437,26 @@
       scene: scene,
       fx: fx,
       unlockAudio: unlockAudio,
-      soundOn: function () { return soundOn; }
+      soundOn: function () { return soundOn && !isSleeping(); },
+      paletteVisible: function () { return !!parentSetting("palette"); }
+    });
+  }
+
+  if (worldApi) {
+    worldApi.init({
+      unlockAudio: unlockAudio,
+      soundOn: function () { return soundOn && !isSleeping(); },
+      getAudioCtx: getAudioCtx,
+      playObject: playObject,
+      isDragging: isDragging,
+      isSleeping: isSleeping,
+      bubblesOn: function () { return parentSetting("bubbles") !== false; }
+    });
+  }
+
+  if (parentApi && parentApi.onChange) {
+    parentApi.onChange(function () {
+      if (drawApi && drawApi.applySettings) drawApi.applySettings();
     });
   }
 
@@ -1252,37 +1464,8 @@
   setSoundButton();
   showTheme("farm");
 
-  soundBtn.addEventListener("click", function () {
-    unlockAudio();
-    soundOn = !soundOn;
-    if (!soundOn && currentAudio) {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-    }
-    try { localStorage.setItem("taptitaptap-sound", soundOn ? "on" : "off"); } catch (err) {}
-    setSoundButton();
-  });
-
-  resetBtn.addEventListener("click", function () {
-    unlockAudio();
-    if (drawApi && drawApi.isActive()) {
-      drawApi.clear();
-      return;
-    }
-    resetThemeState();
-  });
-
   var canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
   if (!canFull || isAndroidWebView()) fullBtn.hidden = true;
-  fullBtn.addEventListener("click", function () {
-    var root = document.documentElement;
-    var active = document.fullscreenElement || document.webkitFullscreenElement;
-    if (active) {
-      if (document.exitFullscreen) document.exitFullscreen();
-      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-    } else if (root.requestFullscreen) root.requestFullscreen();
-    else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
-  });
 
   yard.addEventListener("pointerdown", onYardPointerDown);
   window.addEventListener("pointermove", onPointerMove);
@@ -1304,12 +1487,19 @@
   window.Taptitaptap = {
     theme: function () { return currentThemeId; },
     switchTheme: showTheme,
-    reset: function () {
-      if (drawApi && drawApi.isActive()) {
-        drawApi.clear();
-        return;
+    toggleSound: toggleSound,
+    toggleFullscreen: toggleFullscreen,
+    onSleep: function (sleeping) {
+      if (sleeping) {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+        }
+        stopWord();
       }
-      resetThemeState();
+    },
+    reset: function () {
+      doReset();
     },
     drawing: function () {
       if (!drawApi) return null;
@@ -1351,6 +1541,7 @@
           y: player.y,
           eaten: player.eaten,
           burning: player.burning,
+          muddy: player.muddy,
           moved: player.moved
         };
       });

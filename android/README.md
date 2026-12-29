@@ -1,6 +1,6 @@
 # Taptitaptap Android
 
-Offline Android app for the Taptitaptap children's game. The APK contains the same HTML, CSS, JavaScript, images, WebP animations, sounds and font as the GitHub Pages site. The app does not request the `INTERNET` permission.
+Offline Android app for the Taptitaptap children's game. The APK contains the same HTML, CSS, JavaScript, images, WebP animations, sounds, spoken names and font as the GitHub Pages site. The app does not request the `INTERNET` permission.
 
 The web game stays at the repository root so GitHub Pages keeps serving `index.html`. This folder only wraps those files.
 
@@ -29,7 +29,9 @@ The signed file is written to `android/dist/Taptitaptap.apk`.
 
 - Package name: `fi.rapanen.elainpiha`
 - Launcher name: Taptitaptap
-- Version: 1.2.0 (`versionCode` 6)
+- Version: 1.3.0 (`versionCode` 7)
 - The game loads from `file:///android_asset/www/index.html`
 - Audio still starts from the child's tap
+- The back button does not leave the game
+- Parent settings can call screen pinning (`Pin screen` / `Unpin`) with no extra permission
 - Source links on the credits page stay inside the app until a parent confirms a dialog. The web credits page is unchanged.

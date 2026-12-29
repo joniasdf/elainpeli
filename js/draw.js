@@ -24,8 +24,11 @@
   ];
 
   var STROKE_WIDTH = 16;
+  var AUTO_STROKE_WIDTH = 24;
   var TAP_SLOP = 6;
   var PING_GAP_MS = 170;
+  var AUTO_WHITE = ["#e23b3b", "#ff8a1a", "#f0b400", "#22b34a", "#2b7de9", "#8b4dff", "#ff4fa3"];
+  var AUTO_BLACK = ["#ff5ad5", "#ff9a3c", "#ffe14a", "#5dff8a", "#4de8ff", "#6aa8ff", "#c084ff"];
 
   var canvas = null;
   var palette = null;
@@ -33,12 +36,14 @@
   var fx = null;
   var unlockAudio = function () {};
   var soundOn = function () { return true; };
+  var paletteVisible = function () { return false; };
   var ctx = null;
   var audioCtx = null;
 
   var active = false;
   var boardId = null;
   var selected = "red";
+  var autoIndex = 0;
   var rainbowHue = 8;
   var strokes = {};
   var lastPing = 0;
@@ -232,7 +237,24 @@
     };
   }
 
+  function autoMode() {
+    return !paletteVisible();
+  }
+
+  function strokeWidth() {
+    return autoMode() ? AUTO_STROKE_WIDTH : STROKE_WIDTH;
+  }
+
+  function nextAutoColor() {
+    var list = isBlack() ? AUTO_BLACK : AUTO_WHITE;
+    var color = list[autoIndex % list.length];
+    autoIndex += 1;
+    return color;
+  }
+
   function currentColor(stroke, advance) {
+    if (stroke && stroke.color) return stroke.color;
+    if (autoMode()) return nextAutoColor();
     if (selected !== "rainbow") {
       var list = colorsForBoard();
       for (var i = 0; i < list.length; i++) {
@@ -256,7 +278,7 @@
       ctx.shadowBlur = 14;
     }
     ctx.beginPath();
-    ctx.arc(x, y, STROKE_WIDTH / 2, 0, Math.PI * 2);
+    ctx.arc(x, y, strokeWidth() / 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -264,7 +286,7 @@
   function paintCurve(from, control, to, color) {
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.lineWidth = STROKE_WIDTH;
+    ctx.lineWidth = strokeWidth();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     if (isBlack()) {
@@ -347,7 +369,8 @@
       startX: point.x,
       startY: point.y,
       hue: rainbowHue,
-      moved: false
+      moved: false,
+      color: autoMode() ? nextAutoColor() : null
     };
     strokes[event.pointerId] = stroke;
     paintDot(point.x, point.y, currentColor(stroke, 0));
@@ -415,7 +438,7 @@
     }
     document.body.classList.toggle("is-draw-white", boardId === "draw-white");
     document.body.classList.toggle("is-draw-black", boardId === "draw-black");
-    if (palette) palette.hidden = false;
+    if (palette) palette.hidden = !paletteVisible();
     if (canvas) canvas.hidden = false;
   }
 
@@ -488,6 +511,7 @@
     fx = options.fx;
     if (options.unlockAudio) unlockAudio = options.unlockAudio;
     if (options.soundOn) soundOn = options.soundOn;
+    if (options.paletteVisible) paletteVisible = options.paletteVisible;
     if (!canvas) return;
     canvas.hidden = true;
     if (palette) palette.hidden = true;
@@ -509,6 +533,11 @@
       markPalette();
     },
     hasInk: hasInk,
-    isDrawId: isDrawId
+    isDrawId: isDrawId,
+    applySettings: function () {
+      if (!active) return;
+      if (palette) palette.hidden = !paletteVisible();
+      if (paletteVisible()) buildPalette();
+    }
   };
 })();
