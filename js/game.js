@@ -51,11 +51,49 @@
     return THEMES[0];
   }
 
+  function uiText(key, fallback) {
+    if (window.TaptitaptapI18n && window.TaptitaptapI18n.t) return window.TaptitaptapI18n.t(key);
+    return fallback;
+  }
+
   function setSoundButton() {
     soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-    soundBtn.setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
-    soundBtn.setAttribute("title", soundOn ? "Sound on" : "Sound off");
+    soundBtn.setAttribute("aria-label", soundOn ? uiText("soundOn", "Sound on") : uiText("soundOff", "Sound off"));
+    soundBtn.setAttribute("title", uiText("soundHint", "Triple tap to turn sound on or off"));
     soundBtn.classList.toggle("is-muted", !soundOn);
+  }
+
+  function applyUiLabels() {
+    setSoundButton();
+    if (window.TaptitaptapI18n && window.TaptitaptapI18n.apply) window.TaptitaptapI18n.apply();
+    var buttons = themeBar.querySelectorAll(".theme-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      var id = buttons[i].getAttribute("data-theme");
+      var title = window.TaptitaptapI18n && window.TaptitaptapI18n.themeTitle
+        ? window.TaptitaptapI18n.themeTitle(id)
+        : (themeById(id) && themeById(id).title) || id;
+      buttons[i].setAttribute("aria-label", title);
+      buttons[i].setAttribute("title", title);
+    }
+    objects.forEach(function (obj) {
+      var player = players[obj.id];
+      if (!player) return;
+      var name = window.TaptitaptapI18n && window.TaptitaptapI18n.objectName
+        ? window.TaptitaptapI18n.objectName(obj.id)
+        : obj.name;
+      player.el.setAttribute("aria-label", name);
+    });
+    Object.keys(themeCache).forEach(function (themeId) {
+      var map = themeCache[themeId];
+      Object.keys(map).forEach(function (id) {
+        var player = map[id];
+        if (!player) return;
+        var name = window.TaptitaptapI18n && window.TaptitaptapI18n.objectName
+          ? window.TaptitaptapI18n.objectName(id)
+          : player.obj.name;
+        player.el.setAttribute("aria-label", name);
+      });
+    });
   }
 
   function getAudioCtx() {
@@ -1165,7 +1203,7 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "animal";
-    btn.setAttribute("aria-label", obj.name);
+    btn.setAttribute("aria-label", window.TaptitaptapI18n && window.TaptitaptapI18n.objectName ? window.TaptitaptapI18n.objectName(obj.id) : obj.name);
     btn.setAttribute("data-id", obj.id);
     btn.style.setProperty("--delay", (Math.random() * 2.4).toFixed(2) + "s");
 
@@ -1324,8 +1362,9 @@
       btn.type = "button";
       btn.className = "theme-btn";
       btn.setAttribute("data-theme", theme.id);
-      btn.setAttribute("aria-label", theme.title);
-      btn.setAttribute("title", theme.title);
+      var themeTitle = window.TaptitaptapI18n && window.TaptitaptapI18n.themeTitle ? window.TaptitaptapI18n.themeTitle(theme.id) : theme.title;
+      btn.setAttribute("aria-label", themeTitle);
+      btn.setAttribute("title", themeTitle);
       btn.setAttribute("aria-pressed", "false");
       if (theme.kind === "draw") {
         btn.innerHTML = theme.id === "draw-black" ? DRAW_BLACK_ICON : DRAW_WHITE_ICON;
@@ -1460,6 +1499,14 @@
     });
   }
 
+  if (window.TaptitaptapI18n && window.TaptitaptapI18n.onChange) {
+    window.TaptitaptapI18n.onChange(function () {
+      applyUiLabels();
+      if (drawApi && drawApi.applySettings) drawApi.applySettings();
+      if (worldApi && worldApi.applyLabels) worldApi.applyLabels();
+    });
+  }
+
   buildThemeBar();
   setSoundButton();
   showTheme("farm");
@@ -1489,6 +1536,7 @@
     switchTheme: showTheme,
     toggleSound: toggleSound,
     toggleFullscreen: toggleFullscreen,
+    unlockAudio: unlockAudio,
     onSleep: function (sleeping) {
       if (sleeping) {
         if (currentAudio) {

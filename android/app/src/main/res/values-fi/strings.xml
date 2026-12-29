@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Taptitaptap</string>
+    <string name="external_link_title">Avataanko verkkosivu?</string>
+    <string name="external_link_message">Tämä linkki avaa selaimen ja tarvitsee internet-yhteyden. Avaa se vain, jos olet aikuinen.\n\n%1$s</string>
+    <string name="external_link_cancel">Peruuta</string>
+    <string name="external_link_open">Avaa</string>
+</resources>

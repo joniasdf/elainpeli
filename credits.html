@@ -6,81 +6,99 @@
   <title>Sound credits – Taptitaptap</title>
   <link rel="icon" href="assets/img/cow.png">
   <link rel="stylesheet" href="css/game.css">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("taptitaptap-parent");
+        var lang = "en";
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed.lang === "fi" || parsed.lang === "en") lang = parsed.lang;
+        } else if (String(navigator.language || "").toLowerCase().indexOf("fi") === 0) {
+          lang = "fi";
+        }
+        document.documentElement.lang = lang;
+      } catch (err) {}
+    })();
+  </script>
   <style>
     body { overflow: auto; touch-action: auto; background: #f4f0e4; }
     main { max-width: 46rem; margin: 0 auto; padding: 24px 18px 48px; }
     h1 { font-size: 1.8rem; }
     h2 { font-size: 1.25rem; margin-top: 1.6rem; }
     a { color: #2f5d34; }
-    li { margin: 0.55rem 0; }
+    li { margin: 0.55rem 0; overflow-wrap: break-word; }
+    p { overflow-wrap: break-word; }
+    code { overflow-wrap: normal; word-break: keep-all; }
   </style>
 </head>
-<body>
+<body class="credits-page">
   <main>
-    <p><a href="index.html">Back to Taptitaptap</a></p>
-    <h1>Sound credits</h1>
-    <p>The game plays only separate sound files. Audio was removed from the animation videos, and the game does not play those videos.</p>
-    <p>Crash, water, chomp, kiss, drop, rain, bubble, and drawing sounds are made in the browser. They do not use extra audio files.</p>
-    <p>Spoken object names were made offline with Piper. English uses the <code>en_US-ljspeech-medium</code> voice from the public-domain LJ Speech dataset. Finnish uses the <code>fi_FI-harri-medium</code> voice, whose model card lists a CC0 Finnish dataset. Piper is MIT licensed.</p>
+    <p><a href="index.html" data-i18n="creditsBack">Back to Taptitaptap</a></p>
+    <h1 data-i18n="creditsHeading">Sound credits</h1>
+    <p data-i18n="creditsIntro">The game plays only separate sound files. Audio was removed from the animation videos, and the game does not play those videos.</p>
+    <p data-i18n="creditsGenerated">Crash, water, chomp, kiss, drop, rain, bubble, and drawing sounds are made in the browser. They do not use extra audio files.</p>
+    <p data-i18n-html="creditsSpoken">Spoken object names were made offline with Piper. English uses the <code>en_US-ljspeech-medium</code> voice from the public-domain LJ Speech dataset. Finnish uses the <code>fi_FI-harri-medium</code> voice, whose model card lists a CC0 Finnish dataset. Piper is MIT licensed.</p>
 
-    <h2>Farm</h2>
+    <h2 data-i18n="creditsFarm">Farm</h2>
     <ul>
-      <li>Cow: “Cow moos #4”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/cow-moos-4-s2384.html">Source</a></li>
-      <li>Dog: “Small dog barking”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/barking-dog-2-s0612.html">Source</a></li>
-      <li>Cat: “Meow cat #3”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/meow-cat-3-s1891.html">Source</a></li>
-      <li>Sheep: “Sheep #1”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/sheep-1-s2343.html">Source</a></li>
-      <li>Pig: “Oink.mp3”, awr1001, Freesound, CC0. <a href="https://freesound.org/people/awr1001/sounds/473519/">Source</a></li>
-      <li>Duck: “Ducks”, DenisChardonnet, BigSoundBank, CC0. <a href="https://bigsoundbank.com/ducks-s0276.html">Source</a></li>
-      <li>Rooster: “Song of a Rooster”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/song-of-a-rooster-s0474.html">Source</a></li>
-      <li>Frog: “frog croaking field recording”, Garuda1982, Freesound, CC0. <a href="https://freesound.org/people/Garuda1982/sounds/428536/">Source</a></li>
-      <li>Horse: “Neighing of a horse”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/neighing-of-a-horse-s0460.html">Source</a></li>
+      <li><span data-i18n="cow">Cow</span>: “Cow moos #4”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/cow-moos-4-s2384.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="dog">Dog</span>: “Small dog barking”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/barking-dog-2-s0612.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="cat">Cat</span>: “Meow cat #3”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/meow-cat-3-s1891.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="sheep">Sheep</span>: “Sheep #1”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/sheep-1-s2343.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="pig">Pig</span>: “Oink.mp3”, awr1001, Freesound, CC0. <a href="https://freesound.org/people/awr1001/sounds/473519/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="duck">Duck</span>: “Ducks”, DenisChardonnet, BigSoundBank, CC0. <a href="https://bigsoundbank.com/ducks-s0276.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="rooster">Rooster</span>: “Song of a Rooster”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/song-of-a-rooster-s0474.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="frog">Frog</span>: “frog croaking field recording”, Garuda1982, Freesound, CC0. <a href="https://freesound.org/people/Garuda1982/sounds/428536/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="horse">Horse</span>: “Neighing of a horse”, Joseph SARDIN, BigSoundBank, CC0. <a href="https://bigsoundbank.com/neighing-of-a-horse-s0460.html" data-i18n="source">Source</a></li>
     </ul>
 
-    <h2>Vehicles</h2>
+    <h2 data-i18n="creditsVehicles">Vehicles</h2>
     <ul>
-      <li>Fire truck: “Vehicle Siren”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/vehicle-siren-s2731.html">Source</a></li>
-      <li>Police car: “Gendarmerie, indoor siren”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/siren-french-gendarmerie-s0887.html">Source</a></li>
-      <li>Bus: “Bus horn”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/bus-horn-s3594.html">Source</a></li>
-      <li>Train: “Whistling train #1”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/whistling-train-1-s0225.html">Source</a></li>
-      <li>Airplane: “Passage of Small Propeller Plane”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/passage-of-small-propeller-plane-s2478.html">Source</a></li>
-      <li>Helicopter: “Helicopter #1”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/helicopter-1-s0263.html">Source</a></li>
+      <li><span data-i18n="firetruck">Fire truck</span>: “Vehicle Siren”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/vehicle-siren-s2731.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="police">Police car</span>: “Gendarmerie, indoor siren”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/siren-french-gendarmerie-s0887.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="bus">Bus</span>: “Bus horn”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/bus-horn-s3594.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="train">Train</span>: “Whistling train #1”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/whistling-train-1-s0225.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="airplane">Airplane</span>: “Passage of Small Propeller Plane”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/passage-of-small-propeller-plane-s2478.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="helicopter">Helicopter</span>: “Helicopter #1”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/helicopter-1-s0263.html" data-i18n="source">Source</a></li>
     </ul>
 
-    <h2>Construction</h2>
+    <h2 data-i18n="creditsConstruction">Construction</h2>
     <ul>
-      <li>Excavator: “Excavator, use”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/excavator-use-s2148.html">Source</a></li>
-      <li>Dump truck: “Reverse beeping #1”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/truck-reverse-beep-s1298.html">Source</a></li>
-      <li>Bulldozer: “Truck engine”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/truck-engine-s1145.html">Source</a></li>
-      <li>Crane: “Excavator”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/cranes-of-site-s0914.html">Source</a></li>
-      <li>Cement mixer: “Concrete Mixer”, Breviceps, Freesound, CC0. <a href="https://freesound.org/people/Breviceps/sounds/464647/">Source</a></li>
-      <li>Road roller: “Tractor and rollers”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/tractor-and-rollers-s1552.html">Source</a></li>
+      <li><span data-i18n="excavator">Excavator</span>: “Excavator, use”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/excavator-use-s2148.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="dumptruck">Dump truck</span>: “Reverse beeping #1”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/truck-reverse-beep-s1298.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="bulldozer">Bulldozer</span>: “Truck engine”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/truck-engine-s1145.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="crane">Crane</span>: “Excavator”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/cranes-of-site-s0914.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="mixer">Cement mixer</span>: “Concrete Mixer”, Breviceps, Freesound, CC0. <a href="https://freesound.org/people/Breviceps/sounds/464647/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="roller">Road roller</span>: “Tractor and rollers”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/tractor-and-rollers-s1552.html" data-i18n="source">Source</a></li>
     </ul>
 
-    <h2>Exotic Animals</h2>
+    <h2 data-i18n="creditsExotic">Exotic Animals</h2>
     <ul>
-      <li>Lion: “Lion.wav”, GJ55GB, Freesound, CC0. <a href="https://freesound.org/people/GJ55GB/sounds/488348/">Source</a></li>
-      <li>Elephant: “Mastodon trumpet”, vintprox, Freesound, CC0. <a href="https://freesound.org/people/vintprox/sounds/854137/">Source</a></li>
-      <li>Monkey: “S27-29a Chimpanzee-Noisy Before Demo.wav”, craigsmith, Freesound, CC0. <a href="https://freesound.org/people/craigsmith/sounds/678059/">Source</a></li>
-      <li>Parrot: “Cockatiel parakeet #11”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/cockatiel-parakeet-11-s2779.html">Source</a></li>
-      <li>Zebra: “Zebras - Grant's Zebra Braying”, TheKingOfGeeks360, Freesound, CC0. <a href="https://freesound.org/people/TheKingOfGeeks360/sounds/850661/">Source</a></li>
-      <li>Hippo: “hippos.mp3”, toadie, Freesound, CC0. <a href="https://freesound.org/people/toadie/sounds/194870/">Source</a></li>
+      <li><span data-i18n="lion">Lion</span>: “Lion.wav”, GJ55GB, Freesound, CC0. <a href="https://freesound.org/people/GJ55GB/sounds/488348/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="elephant">Elephant</span>: “Mastodon trumpet”, vintprox, Freesound, CC0. <a href="https://freesound.org/people/vintprox/sounds/854137/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="monkey">Monkey</span>: “S27-29a Chimpanzee-Noisy Before Demo.wav”, craigsmith, Freesound, CC0. <a href="https://freesound.org/people/craigsmith/sounds/678059/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="parrot">Parrot</span>: “Cockatiel parakeet #11”, BigSoundBank, CC0. <a href="https://bigsoundbank.com/cockatiel-parakeet-11-s2779.html" data-i18n="source">Source</a></li>
+      <li><span data-i18n="zebra">Zebra</span>: “Zebras - Grant's Zebra Braying”, TheKingOfGeeks360, Freesound, CC0. <a href="https://freesound.org/people/TheKingOfGeeks360/sounds/850661/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="hippo">Hippo</span>: “hippos.mp3”, toadie, Freesound, CC0. <a href="https://freesound.org/people/toadie/sounds/194870/" data-i18n="source">Source</a></li>
     </ul>
 
-    <h2>Dinosaurs</h2>
+    <h2 data-i18n="creditsDinosaurs">Dinosaurs</h2>
     <ul>
-      <li>T-Rex: “T-Rex Calls”, CaveboyTup, Freesound, CC0. <a href="https://freesound.org/people/CaveboyTup/sounds/529462/">Source</a></li>
-      <li>Triceratops: “Dragon: Several roars, growls and snarls”, Breviceps, Freesound, CC0. <a href="https://freesound.org/people/Breviceps/sounds/479380/">Source</a></li>
-      <li>Brachiosaurus: “Growl.ogg”, egomassive, Freesound, CC0. <a href="https://freesound.org/people/egomassive/sounds/536761/">Source</a></li>
-      <li>Stegosaurus: “Small Dino Raspy Calls”, CaveboyTup, Freesound, CC0. <a href="https://freesound.org/people/CaveboyTup/sounds/529463/">Source</a></li>
-      <li>Pterodactyl: “Dragon: Snarl, Roar + Attack”, Breviceps, Freesound, CC0. <a href="https://freesound.org/people/Breviceps/sounds/466830/">Source</a></li>
-      <li>Baby dinosaur: “Tiny Croc Chirp”, iwanPlays, Freesound, CC0. <a href="https://freesound.org/people/iwanPlays/sounds/511430/">Source</a></li>
+      <li><span data-i18n="trex">T-Rex</span>: “T-Rex Calls”, CaveboyTup, Freesound, CC0. <a href="https://freesound.org/people/CaveboyTup/sounds/529462/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="triceratops">Triceratops</span>: “Dragon: Several roars, growls and snarls”, Breviceps, Freesound, CC0. <a href="https://freesound.org/people/Breviceps/sounds/479380/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="brachiosaurus">Brachiosaurus</span>: “Growl.ogg”, egomassive, Freesound, CC0. <a href="https://freesound.org/people/egomassive/sounds/536761/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="stegosaurus">Stegosaurus</span>: “Small Dino Raspy Calls”, CaveboyTup, Freesound, CC0. <a href="https://freesound.org/people/CaveboyTup/sounds/529463/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="pterodactyl">Pterodactyl</span>: “Dragon: Snarl, Roar + Attack”, Breviceps, Freesound, CC0. <a href="https://freesound.org/people/Breviceps/sounds/466830/" data-i18n="source">Source</a></li>
+      <li><span data-i18n="babydino">Baby dinosaur</span>: “Tiny Croc Chirp”, iwanPlays, Freesound, CC0. <a href="https://freesound.org/people/iwanPlays/sounds/511430/" data-i18n="source">Source</a></li>
     </ul>
 
-    <h2>Cute Animals</h2>
-    <p>Bunny, puppy, kitten, panda, fox, and koala sounds are CC0 1.0 public-domain recordings from <a href="https://bigsoundbank.com/">BigSoundBank</a> and <a href="https://freesound.org/">Freesound</a>. The theme pack does not list a separate source page for each clip.</p>
+    <h2 data-i18n="creditsCute">Cute Animals</h2>
+    <p data-i18n-html="creditsCuteBody">Bunny, puppy, kitten, panda, fox, and koala sounds are CC0 1.0 public-domain recordings from <a href="https://bigsoundbank.com/">BigSoundBank</a> and <a href="https://freesound.org/">Freesound</a>. The theme pack does not list a separate source page for each clip.</p>
 
-    <p>CC0 means the recording’s author waived copyright. The clips were shortened and their loudness was evened out.</p>
-    <p>Font: Fredoka, SIL Open Font License.</p>
+    <p data-i18n="creditsCc0">CC0 means the recording’s author waived copyright. The clips were shortened and their loudness was evened out.</p>
+    <p data-i18n="creditsFont">Font: Fredoka, SIL Open Font License.</p>
   </main>
+  <script src="js/i18n.js"></script>
 </body>
 </html>
