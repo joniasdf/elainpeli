@@ -2,7 +2,7 @@
 
 A calm browser game for toddlers. Tap a character to hear its sound and see it move. Drag characters with a finger or mouse. There is no score or goal.
 
-Taptitaptap 1.4.0 adds Finnish as a parent-settings language and a startup splash with grown-up hints. Version 1.3.0 added a child lock, spoken object names, bigger tap areas, interactive backgrounds, peek-a-boo covers, easier drawing, soap bubbles, and a parent settings panel. The six object worlds, drawing boards, crash and fire play, dinosaur chomp, and cute hugs stay as they were. Gentle mode is off by default, so fire and dinosaur eating behave as before.
+Taptitaptap 1.5.0 adds the Mother Hen mini-game. Version 1.4.0 added Finnish as a parent-settings language and a startup splash with grown-up hints. Version 1.3.0 added a child lock, spoken object names, bigger tap areas, interactive backgrounds, peek-a-boo covers, easier drawing, soap bubbles, and a parent settings panel. The six object worlds, drawing boards, crash and fire play, dinosaur chomp, and cute hugs stay as they were. Gentle mode is off by default, so fire and dinosaur eating behave as before.
 
 ## Play
 
@@ -14,7 +14,8 @@ Taptitaptap 1.4.0 adds Finnish as a parent-settings language and a startup splas
 - Tap a cloud to make rain, a tree or bush to drop fruit or leaves, and the sun to turn the scene to night. Tap the moon to bring the day back. Dinosaurs also have a volcano that puffs smoke. Vehicles and Construction have a traffic light that changes colour.
 - Each object world has peek-a-boo covers such as barn doors, a bush, a cloud, a garage door, a big leaf, or a dinosaur egg. Tap or drag a cover open to find a hidden friend.
 - Soap bubbles sometimes float up. Tap a bubble to pop it.
-- The round picture buttons at the top switch worlds, including a white drawing board and a black drawing board.
+- The round picture buttons at the top switch worlds, including Mother Hen, a white drawing board, and a black drawing board.
+- On Mother Hen, every tap or key press lays an egg and adds one to the counter. After a pile of eggs, or a short pause, the eggs hatch into chicks. Later taps lay eggs by the chicks, and those eggs hatch too. There is no goal or game over. Reset clears the page.
 - On a drawing board, each new stroke gets the next bright colour and a thick line. A parent can show the colour dots in settings.
 - Each drawing board keeps its picture when you visit another world and come back.
 
@@ -32,6 +33,7 @@ The gear in the lower-left corner opens parent settings:
 - Gentle mode: vehicles get muddy instead of catching fire, the fire truck washes them, and eaten dinosaurs pop back out
 - Drawing palette visible
 - Soap bubbles on or off
+- Background music / Taustamusiikki on or off (Mother Hen; default on)
 - Play timer: off, 10, 20, or 30 minutes. When time is up the scene turns to night. Triple-tap the gear to continue.
 - Show tips on startup
 - Pin screen / Unpin in the Android app
@@ -51,7 +53,7 @@ Every path is relative, so the game works in a subdirectory. It also works by op
 
 ## Sounds
 
-The game plays files in `assets/audio/*.mp3` and spoken names in `assets/audio/words/en/` and `assets/audio/words/fi/`, plus a few short sounds made with the Web Audio API. It does not play video or a video soundtrack. Sources and licenses are in `CREDITS.md`.
+The game plays files in `assets/audio/*.mp3` and spoken names in `assets/audio/words/en/` and `assets/audio/words/fi/`, plus a few short sounds made with the Web Audio API. Mother Hen uses original drawings and synthesised plop, cheep, cluck, and chiptune music. It does not play video or a video soundtrack. Sources and licenses are in `CREDITS.md`.
 
 ## Files
 
@@ -64,6 +66,7 @@ The game plays files in `assets/audio/*.mp3` and spoken names in `assets/audio/w
 - `js/parent.js`
 - `js/draw.js`
 - `js/world.js`
+- `js/hen.js`
 - `js/game.js`
 - `js/splash.js`
 - `assets/img/` backgrounds and character stills

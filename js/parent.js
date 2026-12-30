@@ -12,6 +12,7 @@
     gentle: false,
     palette: false,
     bubbles: true,
+    music: true,
     timerMin: 0,
     showTips: true
   };
@@ -38,6 +39,7 @@
       gentle: DEFAULTS.gentle,
       palette: DEFAULTS.palette,
       bubbles: DEFAULTS.bubbles,
+      music: DEFAULTS.music,
       timerMin: DEFAULTS.timerMin,
       showTips: DEFAULTS.showTips
     };
@@ -60,6 +62,7 @@
       if (typeof parsed.gentle === "boolean") next.gentle = parsed.gentle;
       if (typeof parsed.palette === "boolean") next.palette = parsed.palette;
       if (typeof parsed.bubbles === "boolean") next.bubbles = parsed.bubbles;
+      if (typeof parsed.music === "boolean") next.music = parsed.music;
       if (typeof parsed.showTips === "boolean") next.showTips = parsed.showTips;
       var timer = Number(parsed.timerMin);
       if (timer === 0 || timer === 10 || timer === 20 || timer === 30) next.timerMin = timer;
@@ -145,6 +148,8 @@
     document.getElementById("setGentle").checked = settings.gentle;
     document.getElementById("setPalette").checked = settings.palette;
     document.getElementById("setBubbles").checked = settings.bubbles;
+    var musicEl = document.getElementById("setMusic");
+    if (musicEl) musicEl.checked = settings.music;
     document.getElementById("setTimer").value = String(settings.timerMin);
     var tips = document.getElementById("setTips");
     if (tips) tips.checked = settings.showTips;
@@ -170,6 +175,8 @@
     settings.gentle = document.getElementById("setGentle").checked;
     settings.palette = document.getElementById("setPalette").checked;
     settings.bubbles = document.getElementById("setBubbles").checked;
+    var musicEl = document.getElementById("setMusic");
+    if (musicEl) settings.music = musicEl.checked;
     settings.timerMin = Number(document.getElementById("setTimer").value) || 0;
     var tips = document.getElementById("setTips");
     if (tips) settings.showTips = tips.checked;
@@ -252,7 +259,7 @@
       if (window.Taptitaptap && window.Taptitaptap.toggleFullscreen) window.Taptitaptap.toggleFullscreen();
     });
 
-    ["setLang", "setWords", "setBurp", "setGentle", "setPalette", "setBubbles", "setTimer", "setTips"].forEach(function (id) {
+    ["setLang", "setWords", "setBurp", "setGentle", "setPalette", "setBubbles", "setMusic", "setTimer", "setTips"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener("change", readForm);
     });

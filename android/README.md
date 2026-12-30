@@ -29,7 +29,7 @@ The signed file is written to `android/dist/Taptitaptap.apk`.
 
 - Package name: `fi.rapanen.elainpiha`
 - Launcher name: Taptitaptap
-- Version: 1.4.0 (`versionCode` 8)
+- Version: 1.5.0 (`versionCode` 9)
 - The game loads from `file:///android_asset/www/index.html`
 - Audio still starts from the child's tap
 - The back button does not leave the game

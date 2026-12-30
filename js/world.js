@@ -325,7 +325,7 @@
     world.innerHTML = "";
     peekState = {};
     var conf = THEMES[themeId];
-    var drawing = themeId === "draw-white" || themeId === "draw-black";
+    var drawing = themeId === "draw-white" || themeId === "draw-black" || themeId === "mother-hen";
     world.hidden = drawing;
     if (!conf || drawing) return;
 
@@ -412,7 +412,7 @@
     if (!bubblesEl || !bubblesEnabled()) return;
     if (host && host.isDragging && host.isDragging()) return;
     if (host && host.isSleeping && host.isSleeping()) return;
-    if (currentTheme === "draw-white" || currentTheme === "draw-black") return;
+    if (currentTheme === "draw-white" || currentTheme === "draw-black" || currentTheme === "mother-hen") return;
     bubbles = bubbles.filter(function (node) { return node.parentNode; });
     if (bubbles.length >= 5) return;
     var node = document.createElement("button");

@@ -6,6 +6,8 @@ Clips were trimmed, converted to mono, and loudness-normalized. CC0 and public-d
 
 Playful crash, water, chomp, kiss, drop, rain, bubble, and drawing sounds are generated in the browser with the Web Audio API. They do not use extra audio files.
 
+Mother Hen artwork is original and drawn in the browser. Its egg plop, chick cheeps, hen clucks, and chiptune background music are synthesised with the Web Audio API. They do not use extra audio files, show artwork, or recorded character voices.
+
 ## Spoken names
 
 English names use the Piper `en_US-ljspeech-medium` voice. The LJ Speech dataset is public domain: https://keithito.com/LJ-Speech-Dataset/. Finnish names use the Piper `fi_FI-harri-medium` voice. That model card lists the Finnish single-speaker dataset as CC0: https://www.kaggle.com/bryanpark/finnish-single-speaker-speech-dataset. Piper itself is MIT licensed. Clips were generated offline, trimmed, converted to mono, and loudness-normalized. Files live in `assets/audio/words/en/` and `assets/audio/words/fi/`.
@@ -92,3 +94,5 @@ Fredoka, SIL Open Font License 1.1. Bundled as `assets/fonts/Fredoka.woff2`.
 ## Pictures and animation
 
 The landscape and portrait backgrounds, character stills, and animations were supplied for this game. Farm sheep and pig use the livelier replacement clips `anim-sheep-2.mp4` and `anim-pig-2.mp4`. Audio tracks were removed from every animation before sprite sheets were made. The game plays only the silent WebP sheets in `assets/anim/`.
+
+The Mother Hen page uses original hen, chick, and egg drawings made for this game.

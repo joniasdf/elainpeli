@@ -57,8 +57,10 @@
       exotic: "Exotic Animals",
       dinosaurs: "Dinosaurs",
       cute: "Cute Animals",
+      motherHen: "Mother Hen",
       drawWhite: "White drawing board",
       drawBlack: "Black drawing board",
+      bgMusic: "Background music",
       cow: "Cow",
       horse: "Horse",
       sheep: "Sheep",
@@ -126,6 +128,7 @@
       creditsHeading: "Sound credits",
       creditsIntro: "The game plays only separate sound files. Audio was removed from the animation videos, and the game does not play those videos.",
       creditsGenerated: "Crash, water, chomp, kiss, drop, rain, bubble, and drawing sounds are made in the browser. They do not use extra audio files.",
+      creditsHen: "Mother Hen artwork is original and drawn in the browser. Its plop, cheep, cluck, and chiptune background music are synthesised with the Web Audio API. They do not use extra audio files.",
       creditsSpoken: "Spoken object names were made offline with Piper. English uses the <code>en_US-ljspeech-medium</code> voice from the public-domain LJ Speech dataset. Finnish uses the <code>fi_FI-harri-medium</code> voice, whose model card lists a CC0 Finnish dataset. Piper is MIT licensed.",
       creditsFarm: "Farm",
       creditsVehicles: "Vehicles",
@@ -190,8 +193,10 @@
       exotic: "Eksoottiset eläimet",
       dinosaurs: "Dinosaurukset",
       cute: "Söpöt eläimet",
+      motherHen: "Kanaemo",
       drawWhite: "Valkoinen piirustusalusta",
       drawBlack: "Musta piirustusalusta",
+      bgMusic: "Taustamusiikki",
       cow: "Lehmä",
       horse: "Hevonen",
       sheep: "Lammas",
@@ -259,6 +264,7 @@
       creditsHeading: "Äänien tekijät",
       creditsIntro: "Peli soittaa vain erillisiä äänitiedostoja. Ääni poistettiin animaatiovideoista, eikä peli toista niitä videoita.",
       creditsGenerated: "Törmäys-, vesi-, rouskutus-, suukko-, pudotus-, sade-, kupla- ja piirustusäänet tehdään selaimessa. Ne eivät käytä ylimääräisiä äänitiedostoja.",
+      creditsHen: "Kanaemon kuvitus on alkuperäistä ja piirretään selaimessa. Sen plopsahdus, piipitys, kotkotus ja chiptune-taustamusiikki tehdään Web Audio API:lla. Ne eivät käytä ylimääräisiä äänitiedostoja.",
       creditsSpoken: "Puhutut esineiden nimet tehtiin offline-tilassa Piperillä. Englanti käyttää ääntä <code>en_US-ljspeech-medium</code> julkisesta LJ Speech -aineistosta. Suomi käyttää ääntä <code>fi_FI-harri-medium</code>, jonka mallikortti mainitsee CC0-lisensoidun suomenkielisen aineiston. Piper on MIT-lisensoitu.",
       creditsFarm: "Maatila",
       creditsVehicles: "Ajoneuvot",
@@ -355,6 +361,7 @@
   function themeKey(id) {
     if (id === "draw-white") return "drawWhite";
     if (id === "draw-black") return "drawBlack";
+    if (id === "mother-hen") return "motherHen";
     return id;
   }
 
