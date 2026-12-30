@@ -2,7 +2,7 @@
 
 A calm browser game for toddlers. Tap a character to hear its sound and see it move. Drag characters with a finger or mouse. There is no score or goal.
 
-Taptitaptap 1.5.0 adds the Mother Hen mini-game. Version 1.4.0 added Finnish as a parent-settings language and a startup splash with grown-up hints. Version 1.3.0 added a child lock, spoken object names, bigger tap areas, interactive backgrounds, peek-a-boo covers, easier drawing, soap bubbles, and a parent settings panel. The six object worlds, drawing boards, crash and fire play, dinosaur chomp, and cute hugs stay as they were. Gentle mode is off by default, so fire and dinosaur eating behave as before.
+Taptitaptap 1.5.1 makes the Mother Hen hen, eggs, and chicks larger, and lines background taps and peek-a-boo covers up with the painted worlds. Version 1.5.0 added the Mother Hen mini-game. Version 1.4.0 added Finnish as a parent-settings language and a startup splash with grown-up hints. Version 1.3.0 added a child lock, spoken object names, bigger tap areas, interactive backgrounds, peek-a-boo covers, easier drawing, soap bubbles, and a parent settings panel. The six object worlds, drawing boards, crash and fire play, dinosaur chomp, and cute hugs stay as they were. Gentle mode is off by default, so fire and dinosaur eating behave as before.
 
 ## Play
 
@@ -15,7 +15,7 @@ Taptitaptap 1.5.0 adds the Mother Hen mini-game. Version 1.4.0 added Finnish as 
 - Each object world has peek-a-boo covers such as barn doors, a bush, a cloud, a garage door, a big leaf, or a dinosaur egg. Tap or drag a cover open to find a hidden friend.
 - Soap bubbles sometimes float up. Tap a bubble to pop it.
 - The round picture buttons at the top switch worlds, including Mother Hen, a white drawing board, and a black drawing board.
-- On Mother Hen, every tap or key press lays an egg and adds one to the counter. After a pile of eggs, or a short pause, the eggs hatch into chicks. Later taps lay eggs by the chicks, and those eggs hatch too. There is no goal or game over. Reset clears the page.
+- On Mother Hen, every tap or key press lays an egg and adds one to the counter. After a pile of eggs, or a short pause, the eggs hatch into chicks. Later taps lay eggs by the chicks, and those eggs hatch too. The hen, eggs, and chicks are sized for a phone screen. When the yard is full, the oldest chicks hop off. There is no goal or game over. Reset clears the page.
 - On a drawing board, each new stroke gets the next bright colour and a thick line. A parent can show the colour dots in settings.
 - Each drawing board keeps its picture when you visit another world and come back.
 

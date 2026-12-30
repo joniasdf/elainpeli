@@ -13,87 +13,211 @@
   var bubbleTimer = 0;
   var bubbles = [];
   var peekState = {};
+  var debugHotspots = false;
 
-  var SUN_SVG = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="16" fill="#ffd34a"/><g stroke="#ffb703" stroke-width="5" stroke-linecap="round"><path d="M40 8v10M40 62v10M8 40h10M62 40h10M16 16l7 7M57 57l7 7M16 64l7-7M57 23l7-7"/></g></svg>';
-  var CLOUD_SVG = '<svg viewBox="0 0 120 70" aria-hidden="true"><ellipse cx="40" cy="42" rx="28" ry="18" fill="#fff"/><ellipse cx="70" cy="38" rx="32" ry="22" fill="#f7fbff"/><ellipse cx="92" cy="46" rx="22" ry="14" fill="#fff"/></svg>';
-  var TREE_SVG = '<svg viewBox="0 0 90 110" aria-hidden="true"><rect x="40" y="62" width="12" height="40" rx="4" fill="#8a5a2b"/><circle cx="45" cy="48" r="28" fill="#3fa34a"/><circle cx="28" cy="58" r="16" fill="#4caf50"/><circle cx="62" cy="58" r="16" fill="#2e8b3a"/></svg>';
-  var BUSH_SVG = '<svg viewBox="0 0 110 70" aria-hidden="true"><ellipse cx="34" cy="42" rx="26" ry="20" fill="#3d9a45"/><ellipse cx="62" cy="38" rx="30" ry="24" fill="#4caf50"/><ellipse cx="86" cy="46" rx="20" ry="16" fill="#2f8a3a"/></svg>';
-  var VOLCANO_SVG = '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M10 82 L48 18 H72 L110 82 Z" fill="#8d6a4f"/><path d="M48 18 H72 L66 34 H54 Z" fill="#5c4030"/><ellipse cx="60" cy="18" rx="14" ry="6" fill="#d96b3a"/></svg>';
-  var LIGHT_SVG = '<svg viewBox="0 0 40 90" aria-hidden="true"><rect x="16" y="62" width="8" height="26" fill="#555"/><rect x="6" y="4" width="28" height="60" rx="8" fill="#2b2b2b"/><circle class="tl-red" cx="20" cy="18" r="8" fill="#ff4d4d"/><circle class="tl-yellow" cx="20" cy="34" r="8" fill="#665522"/><circle class="tl-green" cx="20" cy="50" r="8" fill="#224422"/></svg>';
-  var BARN_SVG = '<svg viewBox="0 0 140 110" aria-hidden="true"><path d="M10 48 L70 8 L130 48 V104 H10 Z" fill="#c44536"/><rect class="barn-door barn-door-l" x="28" y="52" width="40" height="52" fill="#8b2e24"/><rect class="barn-door barn-door-r" x="72" y="52" width="40" height="52" fill="#8b2e24"/><path d="M28 52 L68 78 L28 104" fill="none" stroke="#f2d2a2" stroke-width="3"/><path d="M112 52 L72 78 L112 104" fill="none" stroke="#f2d2a2" stroke-width="3"/></svg>';
-  var GARAGE_SVG = '<svg viewBox="0 0 140 100" aria-hidden="true"><rect x="8" y="18" width="124" height="76" rx="8" fill="#d9c7a2"/><rect class="garage-door" x="22" y="32" width="96" height="62" fill="#7a8ea3"/><path d="M22 44h96M22 56h96M22 68h96M22 80h96" stroke="#5d7084" stroke-width="3"/></svg>';
-  var LEAF_SVG = '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8 C100 28 112 70 60 112 C8 70 20 28 60 8Z" fill="#3fa34a"/><path d="M60 18 V104" stroke="#2d7a38" stroke-width="4"/></svg>';
-  var EGG_SVG = '<svg viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="68" rx="36" ry="46" fill="#f3e2b8"/><ellipse cx="50" cy="68" rx="36" ry="46" fill="none" stroke="#d7be86" stroke-width="4"/><path class="egg-crack" d="M28 62 l10 8 8-12 10 10 12-8" fill="none" stroke="#c4a46a" stroke-width="3"/></svg>';
-  var PALM_SVG = '<svg viewBox="0 0 90 120" aria-hidden="true"><rect x="42" y="58" width="8" height="54" rx="3" fill="#8a5a2b"/><path d="M46 58 C20 40 8 48 6 62 C28 50 40 58 46 58Z" fill="#3fa34a"/><path d="M46 58 C72 38 86 50 84 64 C64 50 52 58 46 58Z" fill="#4caf50"/><path d="M46 56 C40 28 58 18 70 22 C56 34 50 48 46 56Z" fill="#2e8b3a"/></svg>';
+  function svgWrap(inner) {
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">' + inner + "</svg>";
+  }
+
+  var SUN_SVG = svgWrap(
+    '<defs>' +
+      '<radialGradient id="sunGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff4b0" stop-opacity="0.95"/><stop offset="42%" stop-color="#ffd24a" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffb703" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="sunCore" cx="38%" cy="32%" r="70%"><stop offset="0%" stop-color="#fff8d2"/><stop offset="45%" stop-color="#ffd34a"/><stop offset="100%" stop-color="#f0a020"/></radialGradient>' +
+    "</defs>" +
+    '<circle class="sun-glow" cx="60" cy="60" r="54" fill="url(#sunGlow)"/>' +
+    '<g class="sun-rays" fill="#ffcc4a" opacity="0.92">' +
+      '<path d="M60 8 L66 34 L54 34 Z"/><path d="M60 112 L66 86 L54 86 Z"/>' +
+      '<path d="M8 60 L34 54 L34 66 Z"/><path d="M112 60 L86 54 L86 66 Z"/>' +
+      '<path d="M22 22 L42 40 L34 46 Z"/><path d="M98 98 L78 80 L86 74 Z"/>' +
+      '<path d="M22 98 L42 80 L34 74 Z"/><path d="M98 22 L78 40 L86 46 Z"/>' +
+    "</g>" +
+    '<circle cx="60" cy="60" r="24" fill="url(#sunCore)" stroke="#f0b429" stroke-width="2"/>' +
+    '<ellipse cx="52" cy="52" rx="8" ry="5" fill="#fff8dc" opacity="0.7"/>'
+  );
+
+  var BUSH_SVG = svgWrap(
+    '<defs>' +
+      '<radialGradient id="bushLeafA" cx="40%" cy="30%" r="70%"><stop offset="0%" stop-color="#8ed86a"/><stop offset="55%" stop-color="#3f9a45"/><stop offset="100%" stop-color="#246b32"/></radialGradient>' +
+      '<radialGradient id="bushLeafB" cx="35%" cy="28%" r="70%"><stop offset="0%" stop-color="#b6ea7a"/><stop offset="50%" stop-color="#4caf50"/><stop offset="100%" stop-color="#2d7a38"/></radialGradient>' +
+      '<linearGradient id="bushShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1d4a24" stop-opacity="0"/><stop offset="100%" stop-color="#1d4a24" stop-opacity="0.35"/></linearGradient>' +
+    "</defs>" +
+    '<ellipse cx="60" cy="104" rx="40" ry="8" fill="rgba(40,60,24,0.28)"/>' +
+    '<ellipse cx="38" cy="70" rx="28" ry="24" fill="url(#bushLeafA)" stroke="#1f5a2a" stroke-width="2"/>' +
+    '<ellipse cx="78" cy="68" rx="30" ry="26" fill="url(#bushLeafB)" stroke="#1f5a2a" stroke-width="2"/>' +
+    '<ellipse cx="58" cy="52" rx="32" ry="26" fill="url(#bushLeafB)" stroke="#1f5a2a" stroke-width="2"/>' +
+    '<ellipse cx="46" cy="78" rx="22" ry="16" fill="url(#bushLeafA)"/>' +
+    '<ellipse cx="74" cy="80" rx="20" ry="15" fill="#2f8a3a"/>' +
+    '<ellipse cx="52" cy="46" rx="10" ry="6" fill="#d8f5a8" opacity="0.55"/>' +
+    '<ellipse cx="70" cy="58" rx="8" ry="5" fill="#d8f5a8" opacity="0.4"/>' +
+    '<ellipse cx="60" cy="86" rx="36" ry="16" fill="url(#bushShade)"/>'
+  );
+
+  var LIGHT_SVG =
+    '<svg viewBox="0 0 48 110" aria-hidden="true">' +
+      "<defs>" +
+        '<linearGradient id="tlPole" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6d7380"/><stop offset="50%" stop-color="#c5cad3"/><stop offset="100%" stop-color="#4e5560"/></linearGradient>' +
+        '<linearGradient id="tlBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a3f4a"/><stop offset="100%" stop-color="#1b1e26"/></linearGradient>' +
+      "</defs>" +
+      '<ellipse cx="24" cy="104" rx="12" ry="4" fill="rgba(30,34,28,0.28)"/>' +
+      '<rect x="21" y="70" width="6" height="34" rx="2" fill="url(#tlPole)"/>' +
+      '<rect x="8" y="6" width="32" height="68" rx="10" fill="url(#tlBody)" stroke="#0e1016" stroke-width="2"/>' +
+      '<rect x="12" y="10" width="24" height="60" rx="8" fill="#252a34"/>' +
+      '<circle class="tl-red" cx="24" cy="24" r="8" fill="#ff4d4d"/>' +
+      '<circle class="tl-yellow" cx="24" cy="40" r="8" fill="#665522"/>' +
+      '<circle class="tl-green" cx="24" cy="56" r="8" fill="#224422"/>' +
+      '<circle cx="21" cy="21" r="2.2" fill="#fff" opacity="0.45"/>' +
+    "</svg>";
+
+  var BARN_SVG =
+    '<svg viewBox="0 0 140 120" aria-hidden="true">' +
+      "<defs>" +
+        '<linearGradient id="barnWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e25a48"/><stop offset="100%" stop-color="#a33228"/></linearGradient>' +
+        '<linearGradient id="barnRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8a4a32"/><stop offset="100%" stop-color="#5c2e20"/></linearGradient>' +
+        '<linearGradient id="barnDoor" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#c9844a"/><stop offset="50%" stop-color="#e0a45c"/><stop offset="100%" stop-color="#b56e38"/></linearGradient>' +
+      "</defs>" +
+      '<ellipse cx="70" cy="112" rx="52" ry="6" fill="rgba(40,30,18,0.28)"/>' +
+      '<path d="M12 50 L70 10 L128 50 V108 H12 Z" fill="url(#barnWall)" stroke="#6e241c" stroke-width="3"/>' +
+      '<path d="M8 52 L70 8 L132 52 L124 58 L70 18 L16 58 Z" fill="url(#barnRoof)" stroke="#4a2418" stroke-width="2"/>' +
+      '<rect x="62" y="22" width="16" height="12" rx="2" fill="#f4e2b0" stroke="#8a5a2b" stroke-width="1.5"/>' +
+      '<g class="barn-door barn-door-l">' +
+        '<rect x="28" y="56" width="40" height="52" fill="url(#barnDoor)" stroke="#7a4a22" stroke-width="2"/>' +
+        '<path d="M34 60v44M42 60v44M50 60v44M58 60v44" stroke="#a86a32" stroke-width="1.4"/>' +
+        '<path d="M28 56 L68 82 L28 108" fill="none" stroke="#f2d2a2" stroke-width="3"/>' +
+        '<circle cx="60" cy="82" r="2.4" fill="#5a3418"/>' +
+      "</g>" +
+      '<g class="barn-door barn-door-r">' +
+        '<rect x="72" y="56" width="40" height="52" fill="url(#barnDoor)" stroke="#7a4a22" stroke-width="2"/>' +
+        '<path d="M80 60v44M88 60v44M96 60v44M104 60v44" stroke="#a86a32" stroke-width="1.4"/>' +
+        '<path d="M112 56 L72 82 L112 108" fill="none" stroke="#f2d2a2" stroke-width="3"/>' +
+        '<circle cx="80" cy="82" r="2.4" fill="#5a3418"/>' +
+      "</g>" +
+    "</svg>";
+
+  var GARAGE_SVG =
+    '<svg viewBox="0 0 140 110" aria-hidden="true">' +
+      "<defs>" +
+        '<linearGradient id="garWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0e2c4"/><stop offset="100%" stop-color="#d2bc94"/></linearGradient>' +
+        '<linearGradient id="garDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9aadc0"/><stop offset="100%" stop-color="#6d8296"/></linearGradient>' +
+        '<linearGradient id="garRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c45a48"/><stop offset="100%" stop-color="#8a3428"/></linearGradient>' +
+      "</defs>" +
+      '<ellipse cx="70" cy="104" rx="54" ry="5" fill="rgba(40,30,18,0.26)"/>' +
+      '<path d="M10 28 L70 8 L130 28 V36 H10 Z" fill="url(#garRoof)" stroke="#6e241c" stroke-width="2"/>' +
+      '<rect x="12" y="34" width="116" height="68" rx="6" fill="url(#garWall)" stroke="#8a7048" stroke-width="2.5"/>' +
+      '<g class="garage-door">' +
+        '<rect x="26" y="44" width="88" height="56" rx="3" fill="url(#garDoor)" stroke="#4e6070" stroke-width="2"/>' +
+        '<path d="M26 54h88M26 64h88M26 74h88M26 84h88M26 94h88" stroke="#5d7084" stroke-width="2.4"/>' +
+        '<rect x="64" y="70" width="12" height="6" rx="2" fill="#d9c7a2"/>' +
+      "</g>" +
+    "</svg>";
+
+  var LEAF_SVG = svgWrap(
+    "<defs>" +
+      '<linearGradient id="leafFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8ed86a"/><stop offset="45%" stop-color="#3f9a45"/><stop offset="100%" stop-color="#246b32"/></linearGradient>' +
+    "</defs>" +
+    '<ellipse cx="62" cy="108" rx="28" ry="6" fill="rgba(40,60,24,0.26)"/>' +
+    '<path d="M60 10 C104 30 114 74 60 112 C6 74 16 30 60 10Z" fill="url(#leafFill)" stroke="#1f5a2a" stroke-width="3"/>' +
+    '<path d="M60 20 V104" stroke="#2d7a38" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<path d="M60 40 C46 46 36 44 30 40M60 56 C76 62 88 60 94 54M60 74 C44 80 34 78 28 74" fill="none" stroke="#2d7a38" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<ellipse cx="48" cy="36" rx="10" ry="6" fill="#d8f5a8" opacity="0.5"/>'
+  );
+
+  var EGG_SVG =
+    '<svg viewBox="0 0 100 120" aria-hidden="true">' +
+      "<defs>" +
+        '<radialGradient id="eggShell" cx="36%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff6dc"/><stop offset="42%" stop-color="#f0d7a0"/><stop offset="100%" stop-color="#c9a46a"/></radialGradient>' +
+        '<radialGradient id="eggShine" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0.85"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      "</defs>" +
+      '<ellipse cx="50" cy="110" rx="28" ry="6" fill="rgba(50,40,20,0.28)"/>' +
+      '<ellipse cx="50" cy="66" rx="36" ry="46" fill="url(#eggShell)" stroke="#a7844a" stroke-width="3"/>' +
+      '<ellipse cx="38" cy="46" rx="12" ry="16" fill="url(#eggShine)"/>' +
+      '<circle cx="42" cy="70" r="3.2" fill="#b8894e" opacity="0.7"/>' +
+      '<circle cx="58" cy="58" r="2.4" fill="#a8743c" opacity="0.65"/>' +
+      '<circle cx="62" cy="80" r="3.6" fill="#c49658" opacity="0.6"/>' +
+      '<circle cx="36" cy="84" r="2.2" fill="#b8894e" opacity="0.55"/>' +
+      '<circle cx="50" cy="92" r="2.8" fill="#a8743c" opacity="0.5"/>' +
+      '<path class="egg-crack" d="M30 62 l10 8 8-12 10 10 12-8" fill="none" stroke="#8a6230" stroke-width="2.6" stroke-linecap="round"/>' +
+    "</svg>";
+
+  var CLOUD_PEEK_SVG =
+    '<svg viewBox="0 0 140 80" aria-hidden="true">' +
+      "<defs>" +
+        '<radialGradient id="cloudPuff" cx="40%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#eef6ff"/><stop offset="100%" stop-color="#c9ddf2"/></radialGradient>' +
+      "</defs>" +
+      '<ellipse cx="70" cy="70" rx="46" ry="6" fill="rgba(80,110,140,0.18)"/>' +
+      '<ellipse cx="46" cy="46" rx="30" ry="20" fill="url(#cloudPuff)" stroke="#b7cce0" stroke-width="2"/>' +
+      '<ellipse cx="78" cy="40" rx="34" ry="24" fill="url(#cloudPuff)" stroke="#b7cce0" stroke-width="2"/>' +
+      '<ellipse cx="104" cy="50" rx="24" ry="16" fill="url(#cloudPuff)" stroke="#b7cce0" stroke-width="2"/>' +
+      '<ellipse cx="62" cy="34" rx="14" ry="8" fill="#fff" opacity="0.7"/>' +
+    "</svg>";
 
   var THEMES = {
     farm: {
       hotspots: [
-        { id: "sun", kind: "sun", html: SUN_SVG, land: [78, 12], port: [86, 20] },
-        { id: "cloud", kind: "cloud", html: CLOUD_SVG, land: [22, 12], port: [24, 11] },
-        { id: "tree", kind: "tree", html: TREE_SVG, land: [90, 38], port: [86, 28], drop: "fruit" }
+        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 16], port: [48, 18] },
+        { id: "cloud", kind: "cloud", painted: true, land: [16, 12], port: [14, 11], landSize: [24, 14], portSize: [28, 12] },
+        { id: "tree", kind: "tree", painted: true, land: [90, 42], port: [88, 28], landSize: [18, 28], portSize: [24, 22], drop: "fruit" }
       ],
       peeks: [
-        { id: "barn", kind: "barn", html: BARN_SVG, hide: "sheep", land: [12, 30], port: [16, 24] },
-        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "frog", land: [88, 78], port: [82, 78] }
+        { id: "barn", kind: "barn", html: BARN_SVG, hide: "sheep", land: [20, 58], port: [22, 40] },
+        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "frog", land: [82, 82], port: [74, 82] }
       ]
     },
     vehicles: {
       hotspots: [
-        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 11], port: [86, 20] },
-        { id: "cloud", kind: "cloud", html: CLOUD_SVG, land: [20, 12], port: [22, 20] },
-        { id: "tree", kind: "tree", html: TREE_SVG, land: [8, 36], port: [88, 32], drop: "leaves" },
-        { id: "light", kind: "light", html: LIGHT_SVG, land: [92, 58], port: [86, 62] }
+        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 16], port: [50, 20] },
+        { id: "cloud", kind: "cloud", painted: true, land: [16, 12], port: [16, 14], landSize: [24, 14], portSize: [30, 12] },
+        { id: "tree", kind: "tree", painted: true, land: [8, 34], port: [8, 42], landSize: [14, 24], portSize: [18, 22], drop: "leaves" },
+        { id: "light", kind: "light", html: LIGHT_SVG, land: [90, 56], port: [88, 56] }
       ],
       peeks: [
-        { id: "garage", kind: "garage", html: GARAGE_SVG, hide: "police", land: [14, 42], port: [22, 40] },
-        { id: "cloudpeek", kind: "cloud", html: CLOUD_SVG, hide: "helicopter", land: [70, 14], port: [74, 14] }
+        { id: "garage", kind: "garage", html: GARAGE_SVG, hide: "police", land: [16, 48], port: [30, 48] },
+        { id: "cloudpeek", kind: "cloud", html: CLOUD_PEEK_SVG, hide: "helicopter", land: [68, 18], port: [76, 38] }
       ]
     },
     construction: {
       hotspots: [
-        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 11], port: [86, 20] },
-        { id: "cloud", kind: "cloud", html: CLOUD_SVG, land: [22, 12], port: [22, 20] },
-        { id: "tree", kind: "tree", html: TREE_SVG, land: [8, 34], port: [12, 32], drop: "leaves" },
-        { id: "light", kind: "light", html: LIGHT_SVG, land: [90, 62], port: [84, 70] }
+        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 16], port: [50, 22] },
+        { id: "cloud", kind: "cloud", painted: true, land: [16, 12], port: [14, 18], landSize: [24, 14], portSize: [28, 14] },
+        { id: "tree", kind: "tree", painted: true, land: [8, 30], port: [8, 42], landSize: [16, 26], portSize: [20, 24], drop: "leaves" },
+        { id: "light", kind: "light", html: LIGHT_SVG, land: [88, 56], port: [86, 60] }
       ],
       peeks: [
-        { id: "garage", kind: "garage", html: GARAGE_SVG, hide: "dumptruck", land: [78, 48], port: [70, 46] },
-        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "roller", land: [16, 78], port: [20, 80] }
+        { id: "garage", kind: "garage", html: GARAGE_SVG, hide: "dumptruck", land: [82, 62], port: [58, 68] },
+        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "roller", land: [18, 78], port: [28, 80] }
       ]
     },
     exotic: {
       hotspots: [
-        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 11], port: [86, 20] },
-        { id: "cloud", kind: "cloud", html: CLOUD_SVG, land: [28, 12], port: [22, 20] },
-        { id: "tree", kind: "tree", html: TREE_SVG, land: [86, 36], port: [18, 36], drop: "fruit" }
+        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 16], port: [50, 20] },
+        { id: "cloud", kind: "cloud", painted: true, land: [22, 10], port: [16, 14], landSize: [22, 12], portSize: [28, 12] },
+        { id: "tree", kind: "tree", painted: true, land: [78, 30], port: [14, 38], landSize: [22, 24], portSize: [24, 22], drop: "fruit" }
       ],
       peeks: [
-        { id: "leaf", kind: "leaf", html: LEAF_SVG, hide: "parrot", land: [12, 72], port: [16, 78] },
-        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "monkey", land: [88, 74], port: [82, 76] }
+        { id: "leaf", kind: "leaf", html: LEAF_SVG, hide: "parrot", land: [18, 78], port: [24, 80] },
+        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "monkey", land: [82, 78], port: [74, 78] }
       ]
     },
     dinosaurs: {
       hotspots: [
-        { id: "sun", kind: "sun", html: SUN_SVG, land: [18, 12], port: [86, 20] },
-        { id: "cloud", kind: "cloud", html: CLOUD_SVG, land: [78, 12], port: [22, 20] },
-        { id: "palm", kind: "tree", html: PALM_SVG, land: [8, 34], port: [12, 30], drop: "leaves" },
-        { id: "volcano", kind: "volcano", html: VOLCANO_SVG, land: [50, 28], port: [50, 32] }
+        { id: "sun", kind: "sun", html: SUN_SVG, land: [34, 16], port: [36, 20] },
+        { id: "cloud", kind: "cloud", painted: true, land: [16, 12], port: [16, 16], landSize: [24, 14], portSize: [28, 12] },
+        { id: "palm", kind: "tree", painted: true, land: [8, 32], port: [12, 38], landSize: [14, 22], portSize: [20, 22], drop: "leaves" },
+        { id: "volcano", kind: "volcano", painted: true, land: [50, 32], port: [50, 39], landSize: [20, 14], portSize: [22, 13], landCrater: [50, 28], portCrater: [50, 33] }
       ],
       peeks: [
-        { id: "egg", kind: "egg", html: EGG_SVG, hide: "babydino", land: [86, 70], port: [80, 74] },
-        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "stegosaurus", land: [14, 74], port: [18, 78] }
+        { id: "egg", kind: "egg", html: EGG_SVG, hide: "babydino", land: [82, 78], port: [74, 78] },
+        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "stegosaurus", land: [16, 78], port: [24, 80] }
       ]
     },
     cute: {
       hotspots: [
-        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 11], port: [86, 20] },
-        { id: "cloud", kind: "cloud", html: CLOUD_SVG, land: [22, 12], port: [22, 20] },
-        { id: "bush", kind: "bush", html: BUSH_SVG, land: [88, 40], port: [84, 32], drop: "fruit" }
+        { id: "sun", kind: "sun", html: SUN_SVG, land: [50, 16], port: [50, 18] },
+        { id: "cloud", kind: "cloud", painted: true, land: [16, 12], port: [14, 12], landSize: [24, 14], portSize: [28, 12] },
+        { id: "tree", kind: "tree", painted: true, land: [90, 42], port: [92, 36], landSize: [18, 24], portSize: [20, 20], drop: "fruit" }
       ],
       peeks: [
-        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "bunny", land: [12, 70], port: [16, 74] },
-        { id: "cloudpeek", kind: "cloud", html: CLOUD_SVG, hide: "koala", land: [74, 14], port: [76, 16] }
+        { id: "bush", kind: "bush", html: BUSH_SVG, hide: "bunny", land: [18, 78], port: [24, 78] },
+        { id: "cloudpeek", kind: "cloud", html: CLOUD_PEEK_SVG, hide: "koala", land: [70, 16], port: [76, 38] }
       ]
     }
   };
@@ -107,10 +231,63 @@
     return window.innerHeight >= window.innerWidth;
   }
 
+  function activeBg() {
+    return document.getElementById(portrait() ? "bgPort" : "bgLand");
+  }
+
+  function coverPoint(xPct, yPct) {
+    var img = activeBg();
+    var vw = window.innerWidth || 1;
+    var vh = window.innerHeight || 1;
+    var iw = (img && img.naturalWidth) || (portrait() ? 720 : 1280);
+    var ih = (img && img.naturalHeight) || (portrait() ? 1280 : 720);
+    var scale = Math.max(vw / iw, vh / ih);
+    var ox = (vw - iw * scale) / 2;
+    var oy = (vh - ih * scale) / 2;
+    return {
+      x: ox + (xPct / 100) * iw * scale,
+      y: oy + (yPct / 100) * ih * scale,
+      scale: scale,
+      iw: iw,
+      ih: ih
+    };
+  }
+
+  function topbarBottom() {
+    var topbar = document.querySelector(".topbar");
+    return topbar ? topbar.getBoundingClientRect().bottom : 64;
+  }
+
   function place(el, spec) {
     var pos = portrait() ? spec.port : spec.land;
-    el.style.left = pos[0] + "%";
-    el.style.top = pos[1] + "%";
+    var pt = coverPoint(pos[0], pos[1]);
+    var size = portrait() ? spec.portSize : spec.landSize;
+    if (size) {
+      var w = Math.max(44, (size[0] / 100) * pt.iw * pt.scale);
+      var h = Math.max(44, (size[1] / 100) * pt.ih * pt.scale);
+      el.style.width = Math.round(w) + "px";
+      el.style.height = Math.round(h) + "px";
+    }
+    var x = pt.x;
+    var y = pt.y;
+    var drawn = !spec.painted;
+    if (drawn) {
+      var halfW = (el.offsetWidth || 78) / 2;
+      var halfH = (el.offsetHeight || 78) / 2;
+      var minY = topbarBottom() + halfH + 8;
+      x = Math.max(halfW + 6, Math.min(window.innerWidth - halfW - 6, x));
+      y = Math.max(minY, Math.min(window.innerHeight - halfH - 8, y));
+    }
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+  }
+
+  function placeMoon() {
+    if (!moonBtn) return;
+    var half = (moonBtn.offsetWidth || 78) / 2;
+    var y = Math.max(topbarBottom() + half + 10, window.innerHeight * (portrait() ? 0.24 : 0.2));
+    moonBtn.style.top = y + "px";
+    moonBtn.style.left = "50%";
   }
 
   function soundOn() {
@@ -175,7 +352,7 @@
       (function (index) {
         var drop = document.createElement("span");
         drop.className = "raindrop";
-        drop.style.left = (rect.left + 18 + (index % 5) * 16) + "px";
+        drop.style.left = (rect.left + rect.width * 0.18 + (index % 5) * (rect.width * 0.14)) + "px";
         drop.style.top = (rect.bottom - 8) + "px";
         drop.style.animationDelay = (index * 0.05) + "s";
         document.getElementById("fx").appendChild(drop);
@@ -200,16 +377,20 @@
     }
   }
 
-  function puffVolcano(el) {
+  function puffVolcano(el, spec) {
     noiseBurst(0.7, 0.06, 500);
     tone(140, 0.3, "sine", 0.04, 80);
+    var crater = portrait() ? (spec && spec.portCrater) : (spec && spec.landCrater);
+    var origin = crater ? coverPoint(crater[0], crater[1]) : null;
     var rect = el.getBoundingClientRect();
+    var cx = origin ? origin.x : (rect.left + rect.width / 2);
+    var cy = origin ? origin.y : (rect.top + rect.height * 0.2);
     for (var i = 0; i < 6; i++) {
       (function (index) {
         var puff = document.createElement("span");
         puff.className = "volcano-puff";
-        puff.style.left = (rect.left + rect.width / 2 + (index - 3) * 8) + "px";
-        puff.style.top = (rect.top + 8) + "px";
+        puff.style.left = (cx + (index - 3) * 8) + "px";
+        puff.style.top = cy + "px";
         puff.style.animationDelay = (index * 0.07) + "s";
         document.getElementById("fx").appendChild(puff);
         setTimeout(function () { if (puff.parentNode) puff.parentNode.removeChild(puff); }, 1400);
@@ -231,6 +412,7 @@
     if (nightLayer) nightLayer.hidden = !night;
     var sun = world && world.querySelector(".hotspot-sun");
     if (sun) sun.hidden = night;
+    placeMoon();
   }
 
   function makeStars() {
@@ -313,7 +495,7 @@
       if (spec.kind === "cloud") rainAt(el);
       else if (spec.kind === "tree") dropBits(el, spec.drop || "leaves");
       else if (spec.kind === "sun") setNight(true);
-      else if (spec.kind === "volcano") puffVolcano(el);
+      else if (spec.kind === "volcano") puffVolcano(el, spec);
       else if (spec.kind === "light") cycleLight(el);
     });
   }
@@ -332,11 +514,11 @@
     conf.hotspots.forEach(function (spec) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "hotspot hotspot-" + spec.kind;
+      btn.className = "hotspot hotspot-" + spec.kind + (spec.painted ? " is-painted" : "");
       btn.setAttribute("data-hotspot", spec.id);
       btn.setAttribute("aria-label", uiText(spec.id, spec.id));
       btn.setAttribute("title", uiText(spec.id, spec.id));
-      btn.innerHTML = spec.html;
+      btn.innerHTML = spec.html || "";
       if (spec.kind === "light") btn.setAttribute("data-light", "red");
       place(btn, spec);
       bindHotspot(btn, spec);
@@ -379,6 +561,7 @@
   function layout() {
     if (!world) return;
     var conf = THEMES[currentTheme];
+    placeMoon();
     if (!conf) return;
     conf.hotspots.forEach(function (spec) {
       var el = world.querySelector('[data-hotspot="' + spec.id + '"]');
@@ -422,7 +605,7 @@
     var size = 34 + Math.random() * 28;
     node.style.width = size + "px";
     node.style.height = size + "px";
-    node.style.left = (8 + Math.random() * 80) + "%";
+    node.style.left = (12 + Math.random() * 72) + "%";
     node.style.bottom = "-40px";
     node.style.animationDuration = (7 + Math.random() * 4) + "s";
     node.addEventListener("pointerup", function (event) {
@@ -465,6 +648,14 @@
     clearBubbles();
   }
 
+  function bindBgLayout() {
+    ["bgLand", "bgPort"].forEach(function (id) {
+      var img = document.getElementById(id);
+      if (!img) return;
+      img.addEventListener("load", layout);
+    });
+  }
+
   function init(options) {
     host = options || {};
     world = document.getElementById("world");
@@ -472,7 +663,14 @@
     nightLayer = document.getElementById("nightLayer");
     moonBtn = document.getElementById("moonBtn");
     starsEl = document.getElementById("stars");
+    try {
+      debugHotspots = /(?:\?|&)hotspots=1(?:&|$)/.test(window.location.search || "");
+    } catch (err) {
+      debugHotspots = false;
+    }
+    if (debugHotspots) document.documentElement.classList.add("debug-hotspots");
     makeStars();
+    bindBgLayout();
     if (moonBtn) {
       moonBtn.addEventListener("pointerup", function (event) {
         event.preventDefault();

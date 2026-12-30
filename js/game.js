@@ -570,6 +570,7 @@
         player.el.style.setProperty("--size", Math.round(scaled) + "px");
       }
     });
+    if (worldApi && worldApi.layout) worldApi.layout();
     return true;
   }
 
