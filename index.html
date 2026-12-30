@@ -139,6 +139,8 @@
     </header>
 
     <main class="yard" id="yard" aria-label="Play area" data-i18n-aria="playArea"></main>
+    <canvas class="hen-canvas" id="henCanvas" aria-label="Mother Hen" data-i18n-aria="motherHen" hidden></canvas>
+    <div class="hen-score" id="henScore" hidden>000</div>
     <canvas class="draw-canvas" id="drawCanvas" aria-label="Drawing board" data-i18n-aria="drawingBoard" hidden></canvas>
     <div class="draw-palette" id="drawPalette" role="toolbar" aria-label="Drawing colors" data-i18n-aria="drawingColors" hidden></div>
     <div class="bubble-layer" id="bubbles"></div>
@@ -172,6 +174,7 @@
         <p class="parent-help" data-i18n="gentleHelp">Vehicles get muddy instead of catching fire, the fire truck washes them, and eaten dinosaurs pop back out.</p>
         <label class="parent-row"><input type="checkbox" id="setPalette"> <span data-i18n="palette">Drawing palette visible</span></label>
         <label class="parent-row"><input type="checkbox" id="setBubbles"> <span data-i18n="bubbles">Soap bubbles</span></label>
+        <label class="parent-row"><input type="checkbox" id="setMusic"> <span data-i18n="bgMusic">Background music</span></label>
         <label class="parent-row"><span data-i18n="playTimer">Play timer</span>
           <select id="setTimer">
             <option value="0" data-i18n="timerOff">Off</option>
@@ -196,6 +199,7 @@
   <script src="js/parent.js"></script>
   <script src="js/draw.js"></script>
   <script src="js/world.js"></script>
+  <script src="js/hen.js"></script>
   <script src="js/game.js"></script>
   <script src="js/splash.js"></script>
 </body>

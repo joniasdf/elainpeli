@@ -93,6 +93,12 @@ window.TAPTITAPTAP_THEMES = [
     ]
   },
   {
+    id: "mother-hen",
+    title: "Mother Hen",
+    kind: "hen",
+    objects: []
+  },
+  {
     id: "draw-white",
     title: "White drawing board",
     kind: "draw",

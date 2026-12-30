@@ -13,8 +13,10 @@
   var bgPort = document.getElementById("bgPort");
   var scene = document.getElementById("scene");
   var drawApi = window.TaptitaptapDraw;
+  var henApi = window.TaptitaptapHen;
   var DRAW_WHITE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="26" height="34" rx="3.5" fill="#ffffff" stroke="#c5ccd6" stroke-width="2"/><path d="M14 27c4.2-9.5 8.2-3.4 12.4-11.2 2.6-4.8 7.2-1.6 9.2 3.4" fill="none" stroke="#ff5a7a" stroke-width="3.1" stroke-linecap="round"/><path d="M15 33.5c5.6-3.2 10.2 2.2 16.4-3.6" fill="none" stroke="#3d8bff" stroke-width="3.1" stroke-linecap="round"/><rect x="29.5" y="8" width="7.2" height="20" rx="2" transform="rotate(28 33.1 18)" fill="#ffcc33" stroke="#d89a18" stroke-width="1.2"/><path d="M34.8 26.6l3.4 2.2-2.8 1.4z" fill="#f4e2b0"/></svg>';
   var DRAW_BLACK_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="31" rx="4.5" fill="#161922" stroke="#6d7cff" stroke-width="2"/><path d="M13 28c4.8-11.4 9.2-2.6 14.2-10.6 2.8-4.6 7.4.2 9.4 5.6" fill="none" stroke="#5dffb0" stroke-width="3.2" stroke-linecap="round"/><path d="M14 33.2c6.6-2.2 11.2 3.2 18.2-4.6" fill="none" stroke="#ff6ad5" stroke-width="3.2" stroke-linecap="round"/><circle cx="34.5" cy="16.5" r="1.7" fill="#ffe14a"/></svg>';
+  var HEN_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="26" rx="13" ry="12" fill="#ffe14a" stroke="#1a1a1a" stroke-width="2.2"/><path d="M16 16l-1.4-6 3.2 4.2 1.6-6.2 2.2 5.6 3.2-5.4.2 6.2" fill="#e23b3b" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="27.5" cy="23.5" r="1.5" fill="#1a1a1a"/><path d="M33 24.5l7 2.2-7 2.2z" fill="#ff9a3c" stroke="#1a1a1a" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="36.5" cy="34.5" rx="5.2" ry="6.6" fill="#f4eedc" stroke="#1a1a1a" stroke-width="1.8"/></svg>';
 
   var soundOn = true;
   var audioUnlocked = false;
@@ -574,6 +576,10 @@
   function layoutWhenReady() {
     if (drawApi && drawApi.isActive()) {
       drawApi.resize();
+      return;
+    }
+    if (henApi && henApi.isActive()) {
+      henApi.resize();
       return;
     }
     if (!layout()) requestAnimationFrame(layoutWhenReady);
@@ -1331,7 +1337,19 @@
   function showTheme(id) {
     var theme = themeById(id);
     if (drawApi && drawApi.isActive()) drawApi.leave();
+    if (henApi && henApi.isActive()) henApi.leave();
     currentThemeId = theme.id;
+    if (theme.kind === "hen") {
+      yard.innerHTML = "";
+      players = {};
+      objects = [];
+      drags = {};
+      clearEffects();
+      if (worldApi && worldApi.show) worldApi.show(theme.id);
+      if (henApi) henApi.enter();
+      markThemeButtons(theme.id);
+      return;
+    }
     if (theme.kind === "draw") {
       yard.innerHTML = "";
       players = {};
@@ -1368,6 +1386,8 @@
       btn.setAttribute("aria-pressed", "false");
       if (theme.kind === "draw") {
         btn.innerHTML = theme.id === "draw-black" ? DRAW_BLACK_ICON : DRAW_WHITE_ICON;
+      } else if (theme.kind === "hen") {
+        btn.innerHTML = HEN_ICON;
       } else {
         var img = document.createElement("img");
         img.src = "assets/img/" + theme.preview + ".png";
@@ -1448,12 +1468,17 @@
     }
     try { localStorage.setItem("taptitaptap-sound", soundOn ? "on" : "off"); } catch (err) {}
     setSoundButton();
+    if (henApi && henApi.onSound) henApi.onSound();
   }
 
   function doReset() {
     unlockAudio();
     if (drawApi && drawApi.isActive()) {
       drawApi.clear();
+      return;
+    }
+    if (henApi && henApi.isActive()) {
+      henApi.reset();
       return;
     }
     resetThemeState();
@@ -1493,9 +1518,23 @@
     });
   }
 
+  if (henApi) {
+    henApi.init({
+      canvas: document.getElementById("henCanvas"),
+      score: document.getElementById("henScore"),
+      scene: scene,
+      unlockAudio: unlockAudio,
+      soundOn: function () { return soundOn && !isSleeping(); },
+      musicOn: function () { return parentSetting("music") !== false; },
+      getAudioCtx: getAudioCtx,
+      isSleeping: isSleeping
+    });
+  }
+
   if (parentApi && parentApi.onChange) {
     parentApi.onChange(function () {
       if (drawApi && drawApi.applySettings) drawApi.applySettings();
+      if (henApi && henApi.applySettings) henApi.applySettings();
     });
   }
 
@@ -1545,6 +1584,7 @@
         }
         stopWord();
       }
+      if (henApi && henApi.onSleep) henApi.onSleep(sleeping);
     },
     reset: function () {
       doReset();
@@ -1557,6 +1597,9 @@
         color: drawApi.color(),
         hasInk: drawApi.hasInk()
       };
+    },
+    hen: function () {
+      return henApi && henApi.snapshot ? henApi.snapshot() : null;
     },
     player: function (id) { return players[id]; },
     dropOnto: function (fromId, toId) {

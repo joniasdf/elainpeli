@@ -120,6 +120,12 @@ html, body {
   box-shadow: 0 4px 0 #07080c, 0 8px 14px var(--shadow);
 }
 
+.theme-btn[data-theme="mother-hen"] {
+  background: #3f7fd6;
+  border-color: #8b9098;
+  box-shadow: 0 4px 0 #5d636c, 0 8px 14px var(--shadow);
+}
+
 .theme-btn.is-active {
   border-color: #ff9a3c;
   box-shadow: 0 0 0 4px rgba(255, 170, 70, 0.55), 0 4px 0 #e08a3a, 0 0 18px rgba(255, 180, 70, 0.7);
@@ -1220,6 +1226,57 @@ body.is-draw-black,
 .scene.is-drawing .world-layer,
 .scene.is-drawing .night-layer,
 .scene.is-drawing .bubble-layer { display: none; }
+
+body.is-hen,
+.scene.is-hen {
+  background: #6d727a;
+}
+
+.scene.is-hen .meadow,
+.scene.is-hen .yard {
+  visibility: hidden;
+}
+
+.scene.is-hen .world-layer,
+.scene.is-hen .night-layer,
+.scene.is-hen .bubble-layer { display: none; }
+
+.hen-canvas {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 18;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.hen-canvas[hidden],
+.hen-score[hidden] {
+  display: none !important;
+}
+
+.hen-score {
+  position: absolute;
+  z-index: 39;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #3f7fd6;
+  font-family: "Fredoka", "Nunito", "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  pointer-events: none;
+}
 
 @keyframes lock-wiggle {
   0%, 100% { transform: rotate(0deg); }
