@@ -4,7 +4,7 @@
   var BLUE = "#3f7fd6";
   var BEZEL = "#8b9098";
   var BEZEL_DARK = "#6d727a";
-  var MAX_ACTORS = 120;
+  var MAX_ACTORS = 70;
   var HATCH_AFTER_EGGS = 12;
   var IDLE_HATCH_MS = 3000;
   var IDLE_MIN_EGGS = 4;
@@ -292,31 +292,31 @@
   }
 
   function henSize() {
-    return Math.round(shortSide() * 0.20);
+    return Math.round(shortSide() * 0.34);
   }
 
   function chickSize() {
-    return Math.round(henSize() * 0.5);
+    return Math.round(henSize() * 0.55);
   }
 
   function eggSize() {
-    return Math.round(henSize() * 0.28);
+    return Math.round(henSize() * 0.45);
   }
 
   function playBounds(size) {
     var inner = innerRect();
     var box = scoreBox();
-    var pad = size * 0.42;
+    var pad = size * 0.62;
     var topbar = document.querySelector(".topbar");
     var topLimit = inner.y + pad;
     if (topbar) {
-      topLimit = Math.max(topLimit, topbar.getBoundingClientRect().bottom + pad * 0.35);
+      topLimit = Math.max(topLimit, topbar.getBoundingClientRect().bottom + pad);
     }
     return {
       minX: inner.x + pad,
       maxX: inner.x + inner.w - pad,
       minY: topLimit,
-      maxY: inner.y + inner.h - pad * 0.7,
+      maxY: inner.y + inner.h - pad,
       score: box
     };
   }
@@ -1035,6 +1035,11 @@
         phase: phase,
         chaos: chaos,
         henVisible: !!(hen && hen.visible),
+        henX: hen ? hen.x : 0,
+        henY: hen ? hen.y : 0,
+        henSize: henSize(),
+        chickSize: chickSize(),
+        eggSize: eggSize(),
         fps: fps
       };
     }
